@@ -7,6 +7,8 @@ Tài liệu này cung cấp danh sách truy xuất tức thời giữa **Chức 
 
 ## 1. Cách sử dụng Truy xuất 2 chiều
 
+Kiểm tra giao diện dùng chung F01–F07 gồm [tải biểu tượng trình duyệt](../fixes/23-app-icon.md) trên trang chủ trong phiên mới.
+
 - **Truy xuất xuôi (`UC -> US -> AC -> TC`):** Tìm theo cột `UC ID` để lấy toàn bộ `US`, `AC`, `TC` và file test tương ứng của chức năng đó.
 - **Truy xuất ngược khi có lỗi (`TC -> AC -> US -> BR`):** Tìm theo `TC ID` hoặc tên test bị fail trong `File Test` để lần ngược về `AC`, `US` và `BR` đang bị vi phạm, từ đó mở đúng file Spec `docs/specs/Fxx-*.md` và Use Case code liên quan.
 
