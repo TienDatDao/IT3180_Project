@@ -23,7 +23,7 @@
 - **BR-02.01.02 (Hub Isolation):** `ADMIN` xem được nhân sự toàn hệ thống (có thể lọc theo `hubId`). `HUB_MANAGER` bị khóa cứng `hubId = securityContext.hubId`, không thể xem nhân sự trạm khác kể cả khi truyền `hubId` khác vào query.
 
 #### Acceptance Criteria (`US-02.01`)
-- **AC-02.01.03** Chuyển đến trang cuối vẫn giữ tổng số nhân viên và không lặp bản ghi.
+- **AC-02.01.04** Chuyển đến trang cuối vẫn giữ tổng số nhân viên và không lặp bản ghi.
 - **AC-02.01.01:** *Given* đăng nhập `ADMIN`, *When* truy vấn danh sách nhân sự kèm bộ lọc/phân trang, *Then* hệ thống trả về danh sách kèm tên trạm (`hubName`) và thông tin phân trang.
 - **AC-02.01.02:** *Given* đăng nhập `HUB_MANAGER` trạm A, *When* gửi truy vấn lọc nhân sự trạm B, *Then* hệ thống tự động ghi đè phạm vi về trạm A, chỉ trả về nhân sự thuộc trạm A.
 - **AC-02.01.03:** *Given* đăng nhập `HUB_STAFF` hoặc `SHIPPER`, *When* gọi truy vấn danh sách nhân sự, *Then* hệ thống từ chối truy cập.
@@ -32,7 +32,7 @@
 | TC ID | Liên kết AC / BR | Mô tả kịch bản kiểm thử | File Test |
 | :--- | :--- | :--- | :--- |
 | **TC-02.01.01** | `AC-02.01.01`, `BR-02.01.01` | Trả về danh sách nhân sự có phân trang và enrich tên trạm | `tests/application/staff_use_cases.test.ts`, `tests/e2e/delivery_hub_lifecycle.e2e.test.ts` |
-| **TC-02.01.03** | `AC-02.01.03`, `BR-02.01.03` | Chuyển đến trang cuối vẫn giữ tổng số nhân viên và không lặp bản ghi. | `tests/application/staff_use_cases.test.ts` |
+| **TC-02.01.03** | `AC-02.01.04`, `BR-02.01.03` | Chuyển đến trang cuối vẫn giữ tổng số nhân viên và không lặp bản ghi. | `tests/application/staff_use_cases.test.ts` |
 | **TC-02.01.02** | `AC-02.01.02`, `BR-02.01.02` | `HUB_MANAGER` chỉ thấy được nhân sự thuộc trạm của mình (Hub Isolation) | `tests/application/staff_use_cases.test.ts` |
 
 ---
