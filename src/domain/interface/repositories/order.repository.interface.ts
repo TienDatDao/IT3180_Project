@@ -7,6 +7,7 @@
 import { Order } from '../../entities/order.entity';
 import { OrderStatusLog } from '../../entities/order-status-log.entity';
 import type { OrderStatus } from '../../constants/order-status.constant';
+import type { OrderSummary } from '../../value-objects/order-summary.vo';
 
 export interface OrderSearchCriteria {
   trackingCode?: string;
@@ -95,6 +96,13 @@ export interface IOrderRepository {
    * Thống kê số lượng đơn hàng theo từng trạng thái (UC21).
    */
   countByStatus(hubId?: string | number): Promise<Record<OrderStatus, number>>;
+
+  /**
+   * @param hubId Trạm cần thống kê hoặc toàn mạng nếu không truyền.
+   * @returns Số lượng đơn và tổng COD trong cùng phạm vi.
+   * @throws Error nếu không truy vấn được dữ liệu.
+   */
+  getOrderSummary(hubId?: string | number): Promise<OrderSummary>;
 
   /**
    * Thống kê tổng hợp hiệu suất toàn bộ Shipper tại trạm trong 1 câu truy vấn aggregate (UC21).

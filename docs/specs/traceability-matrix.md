@@ -67,6 +67,7 @@ Tài liệu này cung cấp danh sách truy xuất tức thời giữa **Chức 
 | `F04` | `UC19` | `US-04.04` | `BR-04.04.01` | `AC-04.04.02` | `TC-04.04.02` | `tests/application/shipment_use_cases.test.ts`, `tests/domain/domain_layer.test.ts` | [`F04`](./F04-shipment-operations.md) |
 | `F04` | `UC20` | `US-04.05` | `BR-04.05.01` | `AC-04.05.01` | `TC-04.05.01` | `tests/application/shipment_use_cases.test.ts`, `tests/presentation/actions.test.ts` | [`F04`](./F04-shipment-operations.md) |
 | `F04` | `UC20` | `US-04.05` | `BR-04.05.01` | `AC-04.05.02` | `TC-04.05.02` | `tests/application/shipment_use_cases.test.ts` | [`F04`](./F04-shipment-operations.md) |
+| `F05` | `UC21` | `US-05.01` | `BR-05.01.02` | `AC-05.01.02` | `TC-05.01.02` | `tests/application/cod_totals.test.ts` | [`F05`](./F05-cod-and-reporting.md) |
 | `F05` | `UC21` | `US-05.01` | `BR-05.01.01` | `AC-05.01.01` | `TC-05.01.01` | `tests/application/cod_use_cases.test.ts`, `tests/e2e/delivery_hub_lifecycle.e2e.test.ts` | [`F05`](./F05-cod-and-reporting.md) |
 | `F05` | `UC22` | `US-05.02` | `BR-05.02.02`, `BR-05.02.03` | `AC-05.02.01`–`02` | `TC-05.02.01` | `tests/application/cod_use_cases.test.ts`, `tests/presentation/actions.test.ts` | [`F05`](./F05-cod-and-reporting.md) |
 | `F05` | `UC22` | `US-05.02` | `BR-05.02.01` | `AC-05.02.03` | `TC-05.02.02` | `tests/infrastructure/repositories.test.ts` | [`F05`](./F05-cod-and-reporting.md) |

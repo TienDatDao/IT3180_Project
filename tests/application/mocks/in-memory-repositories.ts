@@ -23,6 +23,7 @@ import { USER_ROLE, type UserRole } from '../../../src/domain/constants/roles.co
 import { type UserStatus } from '../../../src/domain/constants/user-status.constant';
 import { type HubStatus } from '../../../src/domain/constants/hub-status.constant';
 import { type CODSettlementStatus } from '../../../src/domain/constants/cod-status.constant';
+import { summarizeOrderGroups, type OrderStatusGroup, type OrderSummary } from '../../../src/domain/value-objects/order-summary.vo';
 
 export class InMemoryUserRepository implements IUserRepository {
   public users: Map<string, User> = new Map();
@@ -352,23 +353,26 @@ export class InMemoryOrderRepository implements IOrderRepository {
   }
 
   async countByStatus(hubId?: string | number): Promise<Record<OrderStatus, number>> {
-    const record: Record<OrderStatus, number> = {
-      [ORDER_STATUS.CREATED]: 0,
-      [ORDER_STATUS.AT_HUB]: 0,
-      [ORDER_STATUS.OUT_FOR_DELIVERY]: 0,
-      [ORDER_STATUS.DELIVERED]: 0,
-      [ORDER_STATUS.FAILED_ATTEMPT]: 0,
-      [ORDER_STATUS.RETURN_PENDING]: 0,
-      [ORDER_STATUS.RETURNED]: 0,
-      [ORDER_STATUS.CANCELLED]: 0,
-    };
+    return (await this.getOrderSummary(hubId)).statusBreakdown;
+  }
 
+  /**
+   * @param hubId Phạm vi trạm cho báo cáo thử nghiệm.
+   * @returns Số lượng đơn, COD đã thu và dự kiến.
+   * @throws Không phát sinh lỗi khi dữ liệu hợp lệ.
+   */
+  async getOrderSummary(hubId?: string | number): Promise<OrderSummary> {
+    const groups: OrderStatusGroup[] = [];
     for (const o of this.orders.values()) {
       if (hubId && String(o.getCurrentHubId()) !== String(hubId)) continue;
-      record[o.getCurrentStatus()] = (record[o.getCurrentStatus()] || 0) + 1;
+      groups.push({
+        currentStatus: o.getCurrentStatus(),
+        paymentStatus: o.getPaymentStatus(),
+        count: 1,
+        codAmount: o.getCodAmount().getAmountAsNumber(),
+      });
     }
-
-    return record;
+    return summarizeOrderGroups(groups);
   }
 
   async getShipperPerformanceStats(hubId: string | number): Promise<ShipperPerformanceStat[]> {

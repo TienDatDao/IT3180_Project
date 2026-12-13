@@ -15,7 +15,6 @@ import {
   type HubStatisticsOutputDTO,
   type ShipperPerformanceDTO,
 } from '../../dtos/cod.dto';
-import { ORDER_STATUS, type OrderStatus } from '../../../domain/constants/order-status.constant';
 import { USER_ROLE } from '../../../domain/constants/roles.constant';
 
 export class GetHubStatisticsUseCase
@@ -33,6 +32,7 @@ export class GetHubStatisticsUseCase
    * @param query Tiêu chí lọc
    * @param securityContext Ngữ cảnh người dùng
    * @returns {Promise<Result<HubStatisticsOutputDTO, string>>}
+   * @throws Không ném ra ngoài. Lỗi kho dữ liệu được trả về dưới dạng thất bại.
    */
   public async execute(
     query: GetHubStatisticsQueryDTO,
@@ -62,15 +62,14 @@ export class GetHubStatisticsUseCase
         return failure('Bạn không có quyền xem thống kê hiệu suất trạm');
       }
 
-      // 1. Lấy thống kê số lượng đơn theo từng trạng thái
-      const statusBreakdown = await this.orderRepository.countByStatus(targetHubId);
-
-      const totalOrders = Object.values(statusBreakdown).reduce((acc, count) => acc + count, 0);
+      const { statusBreakdown, totalCodExpected, totalCodCollected } =
+        await this.orderRepository.getOrderSummary(targetHubId);
+      const totalOrders: number = Object.values(statusBreakdown).reduce(
+        (acc: number, count: number): number => acc + count, 0
+      );
 
       // 2. Thống kê theo từng Shipper nếu có targetHubId
       const shipperPerformance: ShipperPerformanceDTO[] = [];
-      let totalCodExpected = 0;
-      let totalCodCollected = 0;
 
       if (targetHubId) {
         const [shippers, stats] = await Promise.all([
@@ -95,8 +94,6 @@ export class GetHubStatisticsUseCase
 
           const successRate =
             st.totalAssigned > 0 ? Math.round((st.totalDelivered / st.totalAssigned) * 100) : 0;
-
-          totalCodCollected += st.totalCodCollected;
 
           shipperPerformance.push({
             shipperId: sid,
