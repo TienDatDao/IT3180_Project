@@ -250,7 +250,7 @@ async function insertDemoData(prisma: Prisma.TransactionClient): Promise<void> {
   // 5.3 Đơn 3: Trạng thái OUT_FOR_DELIVERY (Đang giao bởi Shipper 1)
   const order3 = await prisma.order.create({
     data: {
-      trackingCode: DEMO_CODES.IN_TRANSIT,
+      trackingCode: DEMO_CODES.OUT_FOR_DELIVERY,
       currentHubId: hubHanoi.id,
       assignedShipperId: shipper1.id,
       senderName: 'Shop Mỹ phẩm Hàn Quốc Glow',
@@ -306,7 +306,7 @@ async function insertDemoData(prisma: Prisma.TransactionClient): Promise<void> {
   // 5.5 Đơn 5: Trạng thái FAILED_ATTEMPT (Giao thất bại lần 1, khách không nghe máy)
   const order5 = await prisma.order.create({
     data: {
-      trackingCode: DEMO_CODES.FAILED,
+      trackingCode: DEMO_CODES.FAILED_ATTEMPT,
       currentHubId: hubHanoi.id,
       assignedShipperId: shipper2.id,
       senderName: 'Giày Thể Thao SneakerHub',

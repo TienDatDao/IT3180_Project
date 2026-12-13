@@ -156,7 +156,7 @@ export default async function TrackingPage({ searchParams }: TrackingPageProps) 
           </form>
 
           {/* Gợi ý mã mẫu */}
-          <div className="text-center text-xs text-slate-400 flex items-center justify-center gap-1.5">
+          <div className="text-center text-xs text-slate-400 flex flex-wrap items-center justify-center gap-1.5">
             <span>Mã gợi ý:</span>
             {SAMPLE_CODES.map((code: string): React.ReactElement => (
               <Link key={code} href={{ pathname: '/tracking', query: { code } }}
