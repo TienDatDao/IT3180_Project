@@ -44,7 +44,7 @@
 - **BR-05.02.03 (Phân quyền duyệt phiên):** Chỉ `ADMIN` hoặc `HUB_MANAGER` cùng trạm mới được `CONFIRM` hoặc `REJECT` phiên đang ở trạng thái `PENDING`. Phiên đã xử lý rồi không thể duyệt lại.
 
 #### Acceptance Criteria (`US-05.02`)
-- **AC-05.02.05** Đơn biến mất khỏi danh sách sau khi lập phiếu, không hiện lại khi tải lại trang.
+- **AC-05.02.06** Đơn biến mất khỏi danh sách sau khi lập phiếu, không hiện lại khi tải lại trang.
 - **AC-05.02.01:** *Given* Shipper chọn danh sách đơn `DELIVERED` có COD chưa đối soát, *When* tạo phiên nộp COD, *Then* hệ thống tạo `CODSettlement` trạng thái `PENDING` cùng `CODSettlementDetail` và tính đúng `totalCodAmount`.
 - **AC-05.02.02:** *Given* phiên nộp đang `PENDING`, *When* `HUB_MANAGER` cùng trạm bấm Xác nhận hoặc Từ chối, *Then* trạng thái đổi thành `CONFIRMED` hoặc `REJECTED` và lưu `managerId`.
 - **AC-05.02.03:** *Given* đơn đã thuộc phiên `PENDING`/`CONFIRMED`, *When* cố tạo phiên mới chứa đơn đó, *Then* hệ thống từ chối (chống Double-Spending).
@@ -53,5 +53,5 @@
 | TC ID | Liên kết AC / BR | Mô tả kịch bản kiểm thử | File Test |
 | :--- | :--- | :--- | :--- |
 | **TC-05.02.01** | `AC-05.02.01`, `AC-05.02.02`, `BR-05.02.02`, `BR-05.02.03` | Tạo phiên đối soát COD, duyệt `CONFIRMED` và từ chối `REJECTED` thành công | `tests/application/cod_use_cases.test.ts`, `tests/e2e/delivery_hub_lifecycle.e2e.test.ts`, `tests/presentation/actions.test.ts` |
-| **TC-05.02.05** | `AC-05.02.05`, `BR-05.02.05` | Đơn biến mất khỏi danh sách sau khi lập phiếu, không hiện lại khi tải lại trang. | `tests/infrastructure/repositories.test.ts` |
+| **TC-05.02.05** | `AC-05.02.06`, `BR-05.02.05` | Đơn biến mất khỏi danh sách sau khi lập phiếu, không hiện lại khi tải lại trang. | `tests/infrastructure/repositories.test.ts` |
 | **TC-05.02.02** | `AC-05.02.03`, `BR-05.02.01` | Phát hiện đơn hàng đã nằm trong phiên nộp đang xử lý/hoàn tất để chống Double-Spending | `tests/infrastructure/repositories.test.ts` |
