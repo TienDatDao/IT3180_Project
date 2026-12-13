@@ -33,6 +33,8 @@ const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // File POD tối đa 5 MiB và phần đóng gói multipart.
+  experimental: { serverActions: { bodySizeLimit: '6mb' } },
   output: 'standalone',
   reactStrictMode: true,
   poweredByHeader: false,

@@ -8,6 +8,7 @@
  */
 
 import { USER_ROLE } from '../../domain';
+import { normalizeProof } from '../../infrastructure/storage/proof-image';
 import {
   CheckInHubInputSchema,
   AssignOrdersToShipperInputSchema,
@@ -166,9 +167,12 @@ export async function markDeliveredAction(
       return formatZodFailure(parsed.error);
     }
 
+    const jpeg = rawData.proofFile === undefined ? undefined : await normalizeProof(rawData.proofFile);
+    if (!jpeg && !parsed.data.proofImageUrl) return failure('Cần ảnh bằng chứng giao hàng.');
     const result = await appContainer.shipments.markDelivered().execute(
       parsed.data,
-      sessionRes.data
+      sessionRes.data,
+      jpeg
     );
 
     if (result.success) {

@@ -255,8 +255,15 @@ export class InMemoryOrderRepository implements IOrderRepository {
     return order;
   }
 
-  async saveWithAuditLog(order: Order, log: OrderStatusLog): Promise<Order> {
+  private readonly proofs: Map<string, Uint8Array> = new Map();
+
+  async getProof(orderId: string): Promise<Uint8Array | null> {
+    return this.proofs.get(orderId) ?? null;
+  }
+
+  async saveWithAuditLog(order: Order, log: OrderStatusLog, jpeg?: Uint8Array): Promise<Order> {
     const savedOrder = await this.save(order);
+    if (jpeg) this.proofs.set(String(savedOrder.getId()), jpeg);
     const logWithCorrectOrderId = new OrderStatusLog({
       id: log.getId(),
       orderId: savedOrder.getId()!,

@@ -65,7 +65,14 @@ export interface IOrderRepository {
   /**
    * Lưu cập nhật đơn hàng kèm ghi nhận bản ghi kiểm vết bất biến trong 1 transaction (ACID).
    */
-  saveWithAuditLog(order: Order, log: OrderStatusLog): Promise<Order>;
+  saveWithAuditLog(order: Order, log: OrderStatusLog, jpeg?: Uint8Array): Promise<Order>;
+
+  /**
+   * @param orderId ID đã kiểm tra quyền đọc.
+   * @returns JPEG bằng chứng hoặc null.
+   * @throws Khi kho ảnh không khả dụng.
+   */
+  getProof(orderId: string): Promise<Uint8Array | null>;
 
   /**
    * Lưu đơn và lịch sử nhập trong cùng giao dịch (UC14).

@@ -14,7 +14,7 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { KiotNumericInput } from '../ui/kiot-numeric-input';
 import { useGeolocation } from '../../hooks/use-geolocation';
-import type { MarkDeliveredInputDTO } from '../../../application/dtos/shipment.dto';
+import { DELIVERY_CONSTRAINTS } from '../../../domain/constants/delivery-constraints.constant';
 
 export interface PODCaptureDialogProps {
   isOpen: boolean;
@@ -27,7 +27,7 @@ export interface PODCaptureDialogProps {
     receiverAddress: string;
     codAmount: number;
   } | null;
-  onSubmit: (input: MarkDeliveredInputDTO) => Promise<void>;
+  onSubmit: (input: FormData) => Promise<string | null>;
   isPending?: boolean;
 }
 
@@ -38,7 +38,7 @@ export const PODCaptureDialog: React.FC<PODCaptureDialogProps> = ({
   onSubmit,
   isPending = false,
 }) => {
-  const [proofImageUrl, setProofImageUrl] = useState('https://r2.deliveryhub.vn/pod/delivered-sample.jpg');
+  const [proof, setProof] = useState<File | null>(null);
   const [codCollected, setCodCollected] = useState<number>(0);
   const [note, setNote] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -46,17 +46,18 @@ export const PODCaptureDialog: React.FC<PODCaptureDialogProps> = ({
   const { coordinates, isLocating, getLocation, resetLocation } = useGeolocation();
 
   useEffect(() => {
-    if (order) {
+    setProof(null);
+    if (order && isOpen) {
       setCodCollected(order.codAmount);
       setNote('Giao hàng thành công đến tay người nhận');
       setValidationError(null);
       resetLocation();
     }
-  }, [order, resetLocation]);
+  }, [order, isOpen, resetLocation]);
 
   if (!order) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
     setValidationError(null);
 
@@ -68,16 +69,20 @@ export const PODCaptureDialog: React.FC<PODCaptureDialogProps> = ({
       return;
     }
 
-    const payload: MarkDeliveredInputDTO = {
-      orderId: order.id,
-      codCollected,
-      proofImageUrl: proofImageUrl.trim() || undefined,
-      locationLat: coordinates.lat ?? undefined,
-      locationLng: coordinates.lng ?? undefined,
-      note: note.trim() || undefined,
-    };
-
-    await onSubmit(payload);
+    if (!proof?.size || proof.size > DELIVERY_CONSTRAINTS.MAX_POD_FILE_SIZE_BYTES) {
+      setValidationError('Vui lòng chọn ảnh giao hàng tối đa 5 MiB.');
+      return;
+    }
+    const payload: FormData = new FormData();
+    payload.set('orderId', order.id);
+    payload.set('codCollected', String(codCollected));
+    payload.set('proofFile', proof);
+    payload.set('note', note.trim());
+    if (coordinates.lat != null && coordinates.lng != null) {
+      payload.set('locationLat', String(coordinates.lat));
+      payload.set('locationLng', String(coordinates.lng));
+    }
+    setValidationError(await onSubmit(payload));
   };
 
   return (
@@ -124,21 +129,22 @@ export const PODCaptureDialog: React.FC<PODCaptureDialogProps> = ({
 
         {/* Ảnh bằng chứng POD */}
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
-            Đường dẫn ảnh bằng chứng (POD URL)
+          <label htmlFor="proof-photo" className="block text-xs font-semibold text-slate-700 mb-1">
+            Chụp hoặc chọn ảnh giao hàng
           </label>
           <div className="relative">
             <input
-              type="url"
-              value={proofImageUrl}
-              onChange={(e) => setProofImageUrl(e.target.value)}
-              placeholder="https://r2.deliveryhub.vn/pod/..."
+              id="proof-photo"
+              type="file"
+              required
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>): void => setProof(e.target.files?.[0] ?? null)}
               disabled={isPending}
               className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
             <Camera className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">Bắt buộc giao thức HTTPS và domain hợp lệ của hệ thống.</p>
+          <p className="text-[11px] text-slate-500 mt-1">JPEG, PNG hoặc WebP, tối đa 5 MiB. Ảnh chỉ hiển thị trong chi tiết đơn nội bộ.</p>
         </div>
 
         {/* Tọa độ GPS */}
