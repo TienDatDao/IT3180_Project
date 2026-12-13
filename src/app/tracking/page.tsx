@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Package, Search, MapPin, Clock, ArrowLeft, Shield, AlertCircle, Calendar, Barcode, CheckCircle2 } from 'lucide-react';
 import { appContainer } from '../../infrastructure/di';
+import { trackOrderPublicAction } from '../../presentation/actions/tracking.actions';
 import { OrderStatusBadge } from '../../presentation/components/ui/badge';
 import { OrderTimeline } from '../../presentation/components/orders/order-timeline';
 import { isSuccess } from '../../application/interfaces';
@@ -11,7 +12,7 @@ import { KiotHeader } from '../../presentation/components/layout/kiot-header';
 import { HUB_STATUS, USER_ROLE } from '../../domain';
 
 export interface TrackingPageProps {
-  searchParams: Promise<{ code?: string }>;
+  searchParams: Promise<{ code?: string | string[] }>;
 }
 
 /**
@@ -21,7 +22,7 @@ export interface TrackingPageProps {
  */
 export default async function TrackingPage({ searchParams }: TrackingPageProps) {
   const { code } = await searchParams;
-  const trackingCodeQuery = code?.trim().toUpperCase();
+  const trackingCodeQuery: string = typeof code === 'string' ? code.trim().toUpperCase() : '';
 
   // Kiểm tra phiên đăng nhập của người dùng
   const session = await getCurrentUserSession();
@@ -52,11 +53,9 @@ export default async function TrackingPage({ searchParams }: TrackingPageProps) 
   let trackingResult: PublicTrackingOutputDTO | null = null;
   let errorMessage: string | null = null;
 
-  if (trackingCodeQuery) {
+  if (code !== undefined) {
     try {
-      const result = await appContainer.orders.getPublicTracking().execute({
-        trackingCode: trackingCodeQuery,
-      });
+      const result = await trackOrderPublicAction(trackingCodeQuery);
 
       if (isSuccess(result)) {
         trackingResult = result.data;
