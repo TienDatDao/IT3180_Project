@@ -33,6 +33,7 @@ export class GetHubStatisticsUseCase
    * @param query Tiêu chí lọc
    * @param securityContext Ngữ cảnh người dùng
    * @returns {Promise<Result<HubStatisticsOutputDTO, string>>}
+   * @throws Không ném ra ngoài. Lỗi kho dữ liệu được trả về dưới dạng thất bại.
    */
   public async execute(
     query: GetHubStatisticsQueryDTO,
@@ -73,10 +74,13 @@ export class GetHubStatisticsUseCase
       let totalCodCollected = 0;
 
       if (targetHubId) {
-        const [shippers, stats] = await Promise.all([
+        const filterRanking: boolean = Boolean(query.startDate || query.endDate);
+        const [shippers, stats, allTime] = await Promise.all([
           this.userRepository.findActiveShippersByHub(targetHubId),
-          this.orderRepository.getShipperPerformanceStats(targetHubId),
+          this.orderRepository.getShipperPerformanceStats(targetHubId, query.startDate, query.endDate),
+          filterRanking ? this.orderRepository.getShipperPerformanceStats(targetHubId) : undefined,
         ]);
+        for (const item of allTime ?? stats) totalCodCollected += item.totalCodCollected;
 
         const statMap = new Map<string, typeof stats[number]>();
         for (const st of stats) {
@@ -93,10 +97,9 @@ export class GetHubStatisticsUseCase
             totalCodCollected: 0,
           };
 
+          if (filterRanking && st.totalAssigned === 0) continue;
           const successRate =
             st.totalAssigned > 0 ? Math.round((st.totalDelivered / st.totalAssigned) * 100) : 0;
-
-          totalCodCollected += st.totalCodCollected;
 
           shipperPerformance.push({
             shipperId: sid,
@@ -108,6 +111,10 @@ export class GetHubStatisticsUseCase
             totalCodCollected: st.totalCodCollected,
           });
         }
+        shipperPerformance.sort((a: ShipperPerformanceDTO, b: ShipperPerformanceDTO): number =>
+          b.successRate - a.successRate || b.totalDelivered - a.totalDelivered ||
+          a.shipperName.localeCompare(b.shipperName, 'vi')
+        );
       }
 
       const output: HubStatisticsOutputDTO = {

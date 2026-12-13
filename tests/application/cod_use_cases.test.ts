@@ -19,6 +19,8 @@ import {
   InMemoryUserRepository,
 } from './mocks/in-memory-repositories';
 import { User } from '../../src/domain/entities/user.entity';
+import { Address, Money, Order, OrderStatusLog, ORDER_STATUS, PackageDimensions, PAYMENT_STATUS, TrackingCode } from '../../src/domain';
+import { getReportDay } from '../../src/application/use-cases/cod/report-day';
 import { Hub } from '../../src/domain/entities/hub.entity';
 import { PhoneNumber } from '../../src/domain/value-objects/phone-number.vo';
 import { USER_ROLE } from '../../src/domain/constants/roles.constant';
@@ -101,6 +103,32 @@ describe('Application Layer: COD & KPI Use Cases (UC21, UC22)', () => {
   });
 
   describe('UC21: GetHubStatisticsUseCase', () => {
+    it('TC-05.01.03 | lọc xếp hạng theo giờ Việt Nam, giữ nguyên tổng tiền lũy kế', async (): Promise<void> => {
+      const day = getReportDay(new Date('2026-12-12T17:01:00Z'));
+      assert.equal(day.startDate.toISOString(), '2026-12-12T17:00:00.000Z');
+      assert.equal(day.endDate.toISOString(), '2026-12-13T17:00:00.000Z');
+      for (const createdAt of [new Date(day.startDate.getTime() - 1), day.startDate, day.endDate]) {
+        const saved = await orderRepo.save(new Order({
+          trackingCode: TrackingCode.generate(), currentHubId: 'hub-01', assignedShipperId: 'ship-01',
+          senderName: 'Cửa hàng', senderAddress: 'Cầu Giấy', senderPhone: PhoneNumber.create('0912345678'),
+          receiverName: 'Người nhận', receiverPhone: PhoneNumber.create('0987654321'),
+          receiverAddress: Address.create({ street: 'Xuân Thủy', province: 'Hà Nội', district: 'Cầu Giấy' }),
+          dimensions: PackageDimensions.create(10, 10, 10, 500),
+          codAmount: Money.fromNumber(100000), shippingFee: Money.zero(), paymentBy: PAYMENT_BY.RECEIVER,
+          currentStatus: ORDER_STATUS.DELIVERED, paymentStatus: PAYMENT_STATUS.PAID,
+          createdAt: new Date('2026-12-11T08:00:00Z'),
+        }));
+        orderRepo.statusLogs.push(new OrderStatusLog({
+          orderId: saved.getId()!, actorId: 'ship-01', newStatus: ORDER_STATUS.DELIVERED, createdAt,
+        }));
+      }
+      const stats = await new GetHubStatisticsUseCase(orderRepo, userRepo).execute(day, mockManagerContext);
+      assert.ok(stats.success);
+      assert.equal(stats.data.totalCodCollected, 300000);
+      assert.equal(stats.data.shipperPerformance[0].totalDelivered, 1);
+      assert.equal(stats.data.shipperPerformance[0].totalCodCollected, 100000);
+    });
+
     it('returns status breakdown and shipper KPI performance', async () => {
       const createOrder = new CreateOrderUseCase(orderRepo, hubRepo);
       await createOrder.execute(

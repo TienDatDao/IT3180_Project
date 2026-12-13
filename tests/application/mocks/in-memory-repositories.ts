@@ -371,11 +371,26 @@ export class InMemoryOrderRepository implements IOrderRepository {
     return record;
   }
 
-  async getShipperPerformanceStats(hubId: string | number): Promise<ShipperPerformanceStat[]> {
+  /**
+   * @param hubId Trạm cần tính.
+   * @param startDate Mốc đầu.
+   * @param endDate Mốc cuối, không bao gồm.
+   * @returns Thống kê theo thời gian ghi trạng thái.
+   * @throws Không ném ngoại lệ với dữ liệu hợp lệ.
+   */
+  async getShipperPerformanceStats(
+    hubId: string | number, startDate?: Date, endDate?: Date
+  ): Promise<ShipperPerformanceStat[]> {
     const statsMap = new Map<string, ShipperPerformanceStat>();
 
     for (const o of this.orders.values()) {
       if (String(o.getCurrentHubId()) !== String(hubId)) continue;
+      if ((startDate || endDate) && !this.statusLogs.some((log: OrderStatusLog): boolean =>
+        String(log.getOrderId()) === String(o.getId()) &&
+        log.getNewStatus() === o.getCurrentStatus() &&
+        (!startDate || log.getCreatedAt() >= startDate) &&
+        (!endDate || log.getCreatedAt() < endDate)
+      )) continue;
       const sid = o.getAssignedShipperId();
       if (!sid) continue;
       const sidStr = String(sid);

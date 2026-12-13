@@ -19,14 +19,17 @@
 
 #### Business Rules (`US-05.01`)
 - **BR-05.01.01 (RBAC & Hub Isolation):** `SHIPPER` không được xem báo cáo tài chính/hiệu suất toàn trạm. `HUB_MANAGER` và `HUB_STAFF` bị khóa phạm vi về `securityContext.hubId`.
+- **BR-05.01.03** Bảng xếp hạng theo trạm trong ngày Việt Nam (UTC+7) tính mỗi đơn một lần nếu có nhật ký chuyển sang trạng thái hiện tại đang giao, đã giao hoặc giao thất bại trong ngày. Sắp xếp theo tỷ lệ thành công rồi đến số đơn đã giao.
 
 #### Acceptance Criteria (`US-05.01`)
 - **AC-05.01.01:** *Given* quản lý/nhân viên trạm đã đăng nhập, *When* truy cập thống kê trạm, *Then* hệ thống trả về `statusBreakdown` theo 8 trạng thái, `totalOrders` và danh sách hiệu suất từng Shipper (`shipperPerformance`).
+- **AC-05.01.03** Đơn tạo từ hôm trước và giao đúng 0 giờ ngày xem được tính cho shipper. Các đơn giao trước hoặc từ 0 giờ ngày tiếp theo bị loại. Tổng tiền trên thẻ COD vẫn tính lũy kế.
 
 #### Test Cases (`US-05.01`)
 | TC ID | Liên kết AC / BR | Mô tả kịch bản kiểm thử | File Test |
 | :--- | :--- | :--- | :--- |
 | **TC-05.01.01** | `AC-05.01.01`, `BR-05.01.01` | Trả về phân rã số lượng đơn theo trạng thái và KPI từng Shipper | `tests/application/cod_use_cases.test.ts`, `tests/e2e/delivery_hub_lifecycle.e2e.test.ts` |
+| **TC-05.01.03** | `AC-05.01.03`, `BR-05.01.03` | Kiểm tra mốc đầu và cuối ngày cùng tổng lũy kế | `tests/application/cod_use_cases.test.ts` |
 
 ---
 

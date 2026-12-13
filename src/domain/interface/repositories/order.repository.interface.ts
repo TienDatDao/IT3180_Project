@@ -100,7 +100,12 @@ export interface IOrderRepository {
    * Thống kê tổng hợp hiệu suất toàn bộ Shipper tại trạm trong 1 câu truy vấn aggregate (UC21).
    *
    * @param hubId ID của trạm
+   * @param startDate Mốc đầu tính cả thời điểm này, theo lịch sử trạng thái.
+   * @param endDate Mốc cuối không tính thời điểm này.
    * @returns {Promise<ShipperPerformanceStat[]>}
+   * @throws Error nếu không truy vấn được dữ liệu.
    */
-  getShipperPerformanceStats(hubId: string | number): Promise<ShipperPerformanceStat[]>;
+  getShipperPerformanceStats(
+    hubId: string | number, startDate?: Date, endDate?: Date
+  ): Promise<ShipperPerformanceStat[]>;
 }
