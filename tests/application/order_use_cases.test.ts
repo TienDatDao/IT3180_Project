@@ -56,8 +56,8 @@ describe('Application Layer: Order & Tracking Use Cases (UC09 - UC14, UC23)', ()
   };
 
   beforeEach(async () => {
-    orderRepo = new InMemoryOrderRepository();
     logRepo = new InMemoryOrderStatusLogRepository();
+    orderRepo = new InMemoryOrderRepository(logRepo);
     hubRepo = new InMemoryHubRepository();
     userRepo = new InMemoryUserRepository();
 
@@ -585,6 +585,8 @@ describe('Application Layer: Order & Tracking Use Cases (UC09 - UC14, UC23)', ()
         assert.equal(res.data.trackingCode, created.data.trackingCode);
         // Bảo vệ PII: Họ tên phải được che bảo mật
         assert.equal(res.data.receiverName, 'N***** V** N**n');
+        assert.ok(res.data.timeline.length > 0);
+        for (const event of res.data.timeline) assert.equal(event.note, null);
         // Phải được che số điện thoại: 0912***678
         assert.match(res.data.receiverPhoneMasked, /^\d{4}\*{3}\d{3}$/);
         assert.equal(res.data.currentStatus, ORDER_STATUS.AT_HUB);

@@ -92,6 +92,7 @@ Kiểm tra bổ sung UC10–UC11 bằng `tsc --noEmit` với strict mode để p
 | `F05` | `UC22` | `US-05.02` | `BR-05.02.04` | `AC-05.02.04` | `TC-05.02.03` | `tests/application/cod_use_cases.test.ts` | [`F05`](./F05-cod-and-reporting.md) |
 | `F05` | `UC22` | `US-05.02` | `BR-05.02.04` | `AC-05.02.05` | `TC-05.02.04` | `tests/infrastructure/repositories.test.ts` | [`F05`](./F05-cod-and-reporting.md) |
 | `F06` | `UC23` | `US-06.01` | `BR-06.01.02`, `BR-06.01.03` | `AC-06.01.01` | `TC-06.01.01` | `tests/application/order_use_cases.test.ts`, `tests/e2e/delivery_hub_lifecycle.e2e.test.ts` | [`F06`](./F06-public-tracking.md) |
+| `F06` | `UC23` | `US-06.01` | `BR-06.01.04` | `AC-06.01.04` | `TC-06.01.04` | `tests/application/order_use_cases.test.ts` | [F06](./F06-public-tracking.md) |
 | `F06` | `UC23` | `US-06.01` | `BR-06.01.02` | `AC-06.01.01` | `TC-06.01.02` | `tests/domain/domain_layer.test.ts`, `tests/presentation/hooks-and-components.test.ts` | [`F06`](./F06-public-tracking.md) |
 | `F06` | `UC23` | `US-06.01` | `BR-06.01.01` | `AC-06.01.02` | `TC-06.01.03` | `tests/application/dtos_validation.test.ts` | [`F06`](./F06-public-tracking.md) |
 | `F07` | `UC24` | `US-07.01` | `BR-07.01.01` | `AC-07.01.01` | `TC-07.01.01` | `tests/application/hub_use_cases.test.ts` | [`F07`](./F07-hub-and-zone.md) |

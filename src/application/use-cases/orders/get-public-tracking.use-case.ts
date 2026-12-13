@@ -68,6 +68,11 @@ export class GetPublicTrackingUseCase
     private readonly hubRepository: IHubRepository
   ) {}
 
+  /**
+   * @param input Mã vận đơn cần tra cứu.
+   * @returns Hành trình đã loại ghi chú nội bộ và che thông tin người nhận.
+   * @throws Lỗi lưu trữ được chuyển thành thông báo chung cho người xem.
+   */
   public async execute(
     input: PublicTrackingQueryDTO
   ): Promise<Result<PublicTrackingOutputDTO, string>> {
@@ -107,7 +112,7 @@ export class GetPublicTrackingUseCase
           timestamp: log.getCreatedAt().toISOString(),
           hubName: hubInfo ? hubInfo.name : null,
           locationName: hubInfo ? hubInfo.province : null,
-          note: log.getNote(),
+          note: null,
         };
       });
 
@@ -128,9 +133,8 @@ export class GetPublicTrackingUseCase
       };
 
       return success(output);
-    } catch (error) {
-      const errorMsg = error instanceof Error ? error.message : 'Lỗi hệ thống';
-      return failure(`Tra cứu vận đơn thất bại: ${errorMsg}`);
+    } catch {
+      return failure('Không thể tra cứu vận đơn vào lúc này. Vui lòng thử lại sau.');
     }
   }
 }
