@@ -1,4 +1,5 @@
 import React from 'react';
+import { DEMO_CODES, SAMPLE_CODES } from '../../domain/constants/demo-tracking.constant';
 import Link from 'next/link';
 import { Package, Search, MapPin, Clock, ArrowLeft, Shield, AlertCircle, Calendar, Barcode, CheckCircle2 } from 'lucide-react';
 import { appContainer } from '../../infrastructure/di';
@@ -140,7 +141,7 @@ export default async function TrackingPage({ searchParams }: TrackingPageProps) 
               <input
                 name="code"
                 defaultValue={trackingCodeQuery || ''}
-                placeholder="Nhập mã vận đơn (VD: TRK-20261030-15MKWY)"
+                placeholder={`Nhập mã vận đơn (ví dụ ${DEMO_CODES.AT_HUB})`}
                 className="w-full h-9 pl-9 pr-3 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded font-mono uppercase placeholder:normal-case placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0066CC] focus:border-[#0066CC]"
                 required
               />
@@ -157,19 +158,12 @@ export default async function TrackingPage({ searchParams }: TrackingPageProps) 
           {/* Gợi ý mã mẫu */}
           <div className="text-center text-xs text-slate-400 flex items-center justify-center gap-1.5">
             <span>Mã gợi ý:</span>
-            <Link
-              href="/tracking?code=TRK-20261030-15MKWY"
-              className="font-mono text-[11px] text-[#0066CC] hover:underline"
-            >
-              TRK-20261030-15MKWY
-            </Link>
-            <span>•</span>
-            <Link
-              href="/tracking?code=TRK-20261030-W4TE2Q"
-              className="font-mono text-[11px] text-[#0066CC] hover:underline"
-            >
-              TRK-20261030-W4TE2Q
-            </Link>
+            {SAMPLE_CODES.map((code: string): React.ReactElement => (
+              <Link key={code} href={{ pathname: '/tracking', query: { code } }}
+                className="font-mono text-[11px] text-[#0066CC] hover:underline">
+                {code}
+              </Link>
+            ))}
           </div>
         </div>
 

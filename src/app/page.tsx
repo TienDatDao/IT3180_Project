@@ -1,4 +1,5 @@
 import React from 'react';
+import { DEMO_CODES, SAMPLE_CODES } from '../domain/constants/demo-tracking.constant';
 import Link from 'next/link';
 import { Package, Truck, ShieldCheck, Clock, Search, ArrowRight, PackageCheck, Phone, Building2, CheckCircle2, User } from 'lucide-react';
 import { getCurrentUserSession } from '../presentation/actions/session.helper';
@@ -87,7 +88,7 @@ export default async function HomePage() {
                   <input
                     name="code"
                     type="text"
-                    placeholder="Nhập mã vận đơn (Ví dụ: TRK-20261030-15MKWY)"
+                    placeholder={`Nhập mã vận đơn (ví dụ ${DEMO_CODES.AT_HUB})`}
                     className="w-full text-xs sm:text-sm bg-transparent outline-none px-2.5 text-slate-900 font-mono uppercase placeholder:normal-case placeholder:text-slate-400"
                     required
                   />
@@ -104,24 +105,12 @@ export default async function HomePage() {
               {/* Gợi Ý Mã Demo Tra Cứu 1-Click */}
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
                 <span className="text-[11px] font-medium text-slate-400">Mã bưu gửi mẫu:</span>
-                <Link
-                  href="/tracking?code=TRK-20261030-15MKWY"
-                  className="font-mono text-[11px] font-semibold text-[#0066CC] bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded border border-blue-200 transition-colors"
-                >
-                  TRK-20261030-15MKWY
-                </Link>
-                <Link
-                  href="/tracking?code=TRK-20261030-W4TE2Q"
-                  className="font-mono text-[11px] font-semibold text-[#0066CC] bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded border border-blue-200 transition-colors"
-                >
-                  TRK-20261030-W4TE2Q
-                </Link>
-                <Link
-                  href="/tracking?code=MOCK-TRK-DELIVERED-01"
-                  className="font-mono text-[11px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded border border-slate-200 transition-colors"
-                >
-                  MOCK-TRK-DELIVERED-01
-                </Link>
+                {SAMPLE_CODES.map((code: string): React.ReactElement => (
+                  <Link key={code} href={{ pathname: '/tracking', query: { code } }}
+                    className="font-mono text-[11px] font-semibold text-[#0066CC] bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded border border-blue-200 transition-colors">
+                    {code}
+                  </Link>
+                ))}
               </div>
             </div>
           </div>
