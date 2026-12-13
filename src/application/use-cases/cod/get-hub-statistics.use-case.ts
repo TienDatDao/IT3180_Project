@@ -72,10 +72,13 @@ export class GetHubStatisticsUseCase
       const shipperPerformance: ShipperPerformanceDTO[] = [];
 
       if (targetHubId) {
-        const [shippers, stats] = await Promise.all([
+        const filterRanking: boolean = Boolean(query.startDate || query.endDate);
+        const [shippers, stats, allTime] = await Promise.all([
           this.userRepository.findActiveShippersByHub(targetHubId),
-          this.orderRepository.getShipperPerformanceStats(targetHubId),
+          this.orderRepository.getShipperPerformanceStats(targetHubId, query.startDate, query.endDate),
+          filterRanking ? this.orderRepository.getShipperPerformanceStats(targetHubId) : undefined,
         ]);
+        for (const item of allTime ?? stats) totalCodCollected += item.totalCodCollected;
 
         const statMap = new Map<string, typeof stats[number]>();
         for (const st of stats) {
@@ -92,6 +95,7 @@ export class GetHubStatisticsUseCase
             totalCodCollected: 0,
           };
 
+          if (filterRanking && st.totalAssigned === 0) continue;
           const successRate =
             st.totalAssigned > 0 ? Math.round((st.totalDelivered / st.totalAssigned) * 100) : 0;
 
@@ -105,6 +109,10 @@ export class GetHubStatisticsUseCase
             totalCodCollected: st.totalCodCollected,
           });
         }
+        shipperPerformance.sort((a: ShipperPerformanceDTO, b: ShipperPerformanceDTO): number =>
+          b.successRate - a.successRate || b.totalDelivered - a.totalDelivered ||
+          a.shipperName.localeCompare(b.shipperName, 'vi')
+        );
       }
 
       const output: HubStatisticsOutputDTO = {

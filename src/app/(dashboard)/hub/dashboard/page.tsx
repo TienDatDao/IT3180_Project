@@ -17,6 +17,7 @@ import { Button } from '../../../../presentation/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '../../../../presentation/components/ui/card';
 import { OrderStatusBadge } from '../../../../presentation/components/ui/badge';
 import { ORDER_STATUS, type OrderStatus } from '../../../../domain/constants/order-status.constant';
+import { getReportDay } from '../../../../application/use-cases/cod/report-day';
 
 export default async function HubDashboardPage() {
   const session = await getCurrentUserSession();
@@ -25,7 +26,7 @@ export default async function HubDashboardPage() {
   let statsData = null;
   if (session) {
     const statsResult = await appContainer.cod.getHubStatistics().execute(
-      { hubId: targetHubId },
+      { hubId: targetHubId, ...getReportDay(new Date()) },
       session
     );
     if (statsResult.success) {
@@ -219,7 +220,7 @@ export default async function HubDashboardPage() {
                 ))
               ) : (
                 <div className="text-center py-6 text-xs text-slate-400">
-                  Chưa có dữ liệu giao phát của Shipper trong ngày.
+                  {targetHubId ? 'Chưa có lượt giao phát hôm nay.' : 'Chọn bưu cục để xem xếp hạng hôm nay.'}
                 </div>
               )}
             </CardContent>

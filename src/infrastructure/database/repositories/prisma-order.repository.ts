@@ -404,20 +404,38 @@ export class PrismaOrderRepository implements IOrderRepository {
    * Thay thế hoàn toàn vòng lặp 3xN queries.
    *
    * @param {string | number} hubId ID của trạm
+   * @param startDate Thời điểm đầu khoảng tính, được bao gồm.
+   * @param endDate Thời điểm kết thúc, được loại trừ.
    * @returns {Promise<ShipperPerformanceStat[]>}
+   * @throws Error nếu truy vấn thất bại.
    */
   public async getShipperPerformanceStats(
-    hubId: string | number
+    hubId: string | number,
+    startDate?: Date,
+    endDate?: Date
   ): Promise<ShipperPerformanceStat[]> {
     const bigHubId = toBigInt(hubId);
     if (!bigHubId) return [];
 
+    const where: Prisma.OrderWhereInput = {
+      currentHubId: bigHubId,
+      assignedShipperId: { not: null },
+    };
+    if (startDate || endDate) {
+      // Chỉ tính một lần trên mỗi đơn. Không phụ thuộc ngày tạo đơn hoặc lần sửa ghi chú.
+      where.OR = [
+        ORDER_STATUS.OUT_FOR_DELIVERY, ORDER_STATUS.DELIVERED, ORDER_STATUS.FAILED_ATTEMPT,
+      ].map((status: OrderStatus): Prisma.OrderWhereInput => ({
+        currentStatus: status,
+        statusLogs: {
+          some: { newStatus: status, createdAt: { gte: startDate, lt: endDate } },
+        },
+      }));
+    }
+
     const groups = await this.prisma.order.groupBy({
       by: ['assignedShipperId', 'currentStatus'],
-      where: {
-        currentHubId: bigHubId,
-        assignedShipperId: { not: null },
-      },
+      where,
       _count: {
         id: true,
       },

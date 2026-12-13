@@ -78,6 +78,7 @@ Kiểm tra bổ sung UC10–UC11 bằng `tsc --noEmit` với strict mode để p
 | `F04` | `UC20` | `US-04.05` | `BR-04.05.01` | `AC-04.05.02` | `TC-04.05.02` | `tests/application/shipment_use_cases.test.ts` | [`F04`](./F04-shipment-operations.md) |
 | `F05` | `UC21` | `US-05.01` | `BR-05.01.02` | `AC-05.01.02` | `TC-05.01.02` | `tests/application/cod_totals.test.ts` | [`F05`](./F05-cod-and-reporting.md) |
 | `F05` | `UC21` | `US-05.01` | `BR-05.01.01` | `AC-05.01.01` | `TC-05.01.01` | `tests/application/cod_use_cases.test.ts`, `tests/e2e/delivery_hub_lifecycle.e2e.test.ts` | [`F05`](./F05-cod-and-reporting.md) |
+| `F05` | `UC21` | `US-05.01` | `BR-05.01.03` | `AC-05.01.03` | `TC-05.01.03` | `tests/application/cod_use_cases.test.ts` | [`F05`](./F05-cod-and-reporting.md) |
 | `F05` | `UC22` | `US-05.02` | `BR-05.02.02`, `BR-05.02.03` | `AC-05.02.01`–`02` | `TC-05.02.01` | `tests/application/cod_use_cases.test.ts`, `tests/presentation/actions.test.ts` | [`F05`](./F05-cod-and-reporting.md) |
 | `F05` | `UC22` | `US-05.02` | `BR-05.02.01` | `AC-05.02.03` | `TC-05.02.02` | `tests/infrastructure/repositories.test.ts` | [`F05`](./F05-cod-and-reporting.md) |
 | `F05` | `UC22` | `US-05.02` | `BR-05.02.04` | `AC-05.02.04` | `TC-05.02.03` | `tests/application/cod_use_cases.test.ts` | [`F05`](./F05-cod-and-reporting.md) |
