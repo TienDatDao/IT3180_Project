@@ -39,6 +39,7 @@
 
 #### Business Rules (`US-05.02`)
 - **BR-05.02.01 (Chống COD Double-Spending):** Một đơn hàng đang nằm trong phiên nộp `PENDING` hoặc đã `CONFIRMED` tuyệt đối không được phép đưa vào phiên nộp mới (`hasOrdersInActiveSettlement`).
+- **BR-05.02.04** Mỗi ID đơn chỉ xuất hiện một lần trong một phiếu. Hai phiên nộp đồng thời có chung đơn chỉ được ghi thành công tối đa một phiên. Đơn bị từ chối được phép nộp lại.
 - **BR-05.02.02 (Điều kiện đơn hợp lệ trong phiên nộp):** Đơn hàng phải do đúng `effectiveShipperId` giao, đang ở trạng thái `DELIVERED`, có `codAmount > 0`, và số lượng đơn mỗi phiên tối đa `100` đơn (`MAX_SETTLEMENT_BATCH_SIZE = 100`).
 - **BR-05.02.03 (Phân quyền duyệt phiên):** Chỉ `ADMIN` hoặc `HUB_MANAGER` cùng trạm mới được `CONFIRM` hoặc `REJECT` phiên đang ở trạng thái `PENDING`. Phiên đã xử lý rồi không thể duyệt lại.
 
@@ -46,9 +47,13 @@
 - **AC-05.02.01:** *Given* Shipper chọn danh sách đơn `DELIVERED` có COD chưa đối soát, *When* tạo phiên nộp COD, *Then* hệ thống tạo `CODSettlement` trạng thái `PENDING` cùng `CODSettlementDetail` và tính đúng `totalCodAmount`.
 - **AC-05.02.02:** *Given* phiên nộp đang `PENDING`, *When* `HUB_MANAGER` cùng trạm bấm Xác nhận hoặc Từ chối, *Then* trạng thái đổi thành `CONFIRMED` hoặc `REJECTED` và lưu `managerId`.
 - **AC-05.02.03:** *Given* đơn đã thuộc phiên `PENDING`/`CONFIRMED`, *When* cố tạo phiên mới chứa đơn đó, *Then* hệ thống từ chối (chống Double-Spending).
+- **AC-05.02.04** Phiếu lặp ID bị từ chối toàn bộ trước khi lưu, kể cả khi gọi trực tiếp use case.
+- **AC-05.02.05** Hai yêu cầu đồng thời có chung đơn chỉ ghi một phiếu và chi tiết tương ứng. Sau khi quản lý từ chối phiếu đó, shipper có thể nộp lại.
 
 #### Test Cases (`US-05.02`)
 | TC ID | Liên kết AC / BR | Mô tả kịch bản kiểm thử | File Test |
 | :--- | :--- | :--- | :--- |
 | **TC-05.02.01** | `AC-05.02.01`, `AC-05.02.02`, `BR-05.02.02`, `BR-05.02.03` | Tạo phiên đối soát COD, duyệt `CONFIRMED` và từ chối `REJECTED` thành công | `tests/application/cod_use_cases.test.ts`, `tests/e2e/delivery_hub_lifecycle.e2e.test.ts`, `tests/presentation/actions.test.ts` |
 | **TC-05.02.02** | `AC-05.02.03`, `BR-05.02.01` | Phát hiện đơn hàng đã nằm trong phiên nộp đang xử lý/hoàn tất để chống Double-Spending | `tests/infrastructure/repositories.test.ts` |
+| **TC-05.02.03** | `AC-05.02.04`, `BR-05.02.04` | Từ chối phiếu có hai dòng cùng ID đơn | `tests/application/cod_use_cases.test.ts` |
+| **TC-05.02.04** | `AC-05.02.05`, `BR-05.02.04` | Hai giao dịch nộp đồng thời và nộp lại sau từ chối | `tests/infrastructure/repositories.test.ts` |

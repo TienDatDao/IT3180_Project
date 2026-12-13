@@ -4,10 +4,12 @@
  * @module infrastructure/database/repositories
  */
 
-import { PrismaClient, type Prisma } from '@prisma/client';
+import { PrismaClient, Prisma } from '@prisma/client';
 import {
   type ICODSettlementRepository,
   CODSettlement,
+  COD_SETTLEMENT_STATUS,
+  type CODSettlementDetail,
   type CODSettlementStatus,
 } from '../../../domain';
 import { prisma as defaultPrisma } from '../prisma/client';
@@ -117,24 +119,60 @@ export class PrismaCODSettlementRepository implements ICODSettlementRepository {
   }
 
   /**
+   * Khóa theo thứ tự ID để các phiên có đơn giao nhau chờ nhau theo cùng thứ tự.
+   * @param tx Giao dịch đang tạo phiên.
+   * @param details Dòng thu hộ cần kiểm tra.
+   * @returns Hoàn tất khi từng đơn đều chưa có trong phiên đang xử lý hoặc đã duyệt.
+   * @throws Error nếu đơn trùng, không tồn tại hoặc không được nộp lại.
+   */
+  private async lockUnsettledOrders(
+    tx: Prisma.TransactionClient,
+    details: readonly CODSettlementDetail[]
+  ): Promise<void> {
+    if (details.length === 0) return;
+    const ids: bigint[] = details.map((detail: CODSettlementDetail): bigint => BigInt(detail.getOrderId()));
+    if (new Set(ids).size !== ids.length) {
+      throw new Error('Mỗi đơn hàng chỉ được xuất hiện một lần trong phiên nộp COD');
+    }
+    const locked: { id: bigint }[] = await tx.$queryRaw`
+      SELECT id FROM orders WHERE id IN (${Prisma.join(ids)}) ORDER BY id FOR UPDATE
+    `;
+    if (locked.length !== ids.length) throw new Error('Có đơn hàng không còn tồn tại');
+
+    // Ở READ COMMITTED, truy vấn mới nhìn thấy phiên vừa ghi sau khi đã chờ khóa.
+    const conflict = await tx.cODSettlementDetail.findFirst({
+      where: {
+        orderId: { in: ids },
+        settlement: { status: { not: COD_SETTLEMENT_STATUS.REJECTED } },
+      },
+      select: { orderId: true },
+    });
+    if (conflict) {
+      throw new Error(`Đơn hàng ID "${conflict.orderId}" đã nằm trong một phiên nộp COD đang xử lý hoặc đã hoàn tất đối soát`);
+    }
+  }
+
+  /**
    * Lưu hoặc cập nhật phiên đối soát COD trong 1 transaction ACID cùng với bảng chi tiết.
    *
    * @param {CODSettlement} settlement Thực thể CODSettlement
    * @returns {Promise<CODSettlement>}
+   * @throws Error nếu phiên đã xử lý, có xung đột đơn hàng hoặc ghi dữ liệu thất bại.
    */
   public async save(settlement: CODSettlement): Promise<CODSettlement> {
     const settlementId = settlement.getId();
 
-    return await this.prisma.$transaction(async (tx) => {
+    return await this.prisma.$transaction(async (tx: Prisma.TransactionClient): Promise<CODSettlement> => {
       let rawResult;
 
       if (settlementId) {
         rawResult = await tx.cODSettlement.update({
-          where: { id: BigInt(settlementId) },
+          where: { id: BigInt(settlementId), status: COD_SETTLEMENT_STATUS.PENDING },
           data: CODSettlementMapper.toPersistenceUpdate(settlement),
           include: { details: true },
         });
       } else {
+        await this.lockUnsettledOrders(tx, settlement.getDetails());
         const createData = CODSettlementMapper.toPersistenceCreate(settlement);
         const createdHeader = await tx.cODSettlement.create({
           data: createData,
@@ -159,7 +197,7 @@ export class PrismaCODSettlementRepository implements ICODSettlementRepository {
       }
 
       return CODSettlementMapper.toDomain(rawResult);
-    });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
   }
 
   /**
@@ -179,7 +217,7 @@ export class PrismaCODSettlementRepository implements ICODSettlementRepository {
       where: {
         orderId: { in: bigOrderIds },
         settlement: {
-          status: { not: 'REJECTED' },
+          status: { not: COD_SETTLEMENT_STATUS.REJECTED },
         },
       },
       select: {

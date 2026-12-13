@@ -54,6 +54,10 @@ export const CreateCODSettlementInputSchema = z.object({
     .max(
       DELIVERY_CONSTRAINTS.MAX_SETTLEMENT_BATCH_SIZE,
       `Chỉ được nộp tối đa ${DELIVERY_CONSTRAINTS.MAX_SETTLEMENT_BATCH_SIZE} đơn trong một phiên`
+    )
+    .refine(
+      (ids: string[]): boolean => new Set(ids).size === ids.length,
+      'Mỗi đơn hàng chỉ được xuất hiện một lần trong phiên nộp COD'
     ),
   notes: createSafeTextSchema(0, 300, 'Ghi chú').optional(),
 });

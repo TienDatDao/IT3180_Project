@@ -24,7 +24,6 @@ import {
 } from '../../dtos/cod.dto';
 import { ORDER_STATUS } from '../../../domain/constants/order-status.constant';
 import { USER_ROLE } from '../../../domain/constants/roles.constant';
-import { COD_SETTLEMENT_STATUS } from '../../../domain/constants/cod-status.constant';
 
 export class CreateCODSettlementUseCase
   implements IUseCase<CreateCODSettlementInputDTO, Result<CODSettlementDTO, string>>
@@ -43,6 +42,7 @@ export class CreateCODSettlementUseCase
    * @param input DTO nộp tiền COD
    * @param securityContext Ngữ cảnh người dùng
    * @returns {Promise<Result<CODSettlementDTO, string>>}
+   * @throws Không ném ra ngoài. Lỗi lưu phiên được trả về dưới dạng thất bại.
    */
   public async execute(
     input: CreateCODSettlementInputDTO,
@@ -84,7 +84,7 @@ export class CreateCODSettlementUseCase
         return failure('Trạm giao nhận không tồn tại trên hệ thống');
       }
 
-      // 3. Chống COD Double-Spending: Kiểm tra nguyên tử tại CSDL xem các đơn hàng đã nằm trong phiên đối soát khả dụng nào chưa
+      // Kiểm tra sớm để báo lỗi. Repository kiểm tra lại trong giao dịch sau khi khóa đơn.
       const alreadySettledOrderIds = await this.codSettlementRepository.hasOrdersInActiveSettlement(input.orderIds);
       if (alreadySettledOrderIds.length > 0) {
         return failure(
@@ -96,12 +96,20 @@ export class CreateCODSettlementUseCase
       let totalAmountNumber = 0;
       const details: CODSettlementDetail[] = [];
       const detailDTOs: CODSettlementDetailDTO[] = [];
+      const seenOrderIds: Set<string> = new Set<string>();
 
       for (const orderId of input.orderIds) {
         const order = await this.orderRepository.findById(orderId);
         if (!order) {
           return failure(`Đơn hàng ID "${orderId}" không tồn tại trên hệ thống`);
         }
+
+        // Các cách viết khác nhau của cùng khóa số cũng phải được coi là trùng.
+        const canonicalId: string = String(order.getId());
+        if (seenOrderIds.has(canonicalId)) {
+          return failure('Mỗi đơn hàng chỉ được xuất hiện một lần trong phiên nộp COD');
+        }
+        seenOrderIds.add(canonicalId);
 
         if (String(order.getAssignedShipperId()) !== String(effectiveShipperId)) {
           return failure(`Đơn hàng "${order.getTrackingCode().getValue()}" không được giao bởi Shipper này`);
