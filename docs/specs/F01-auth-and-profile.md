@@ -81,6 +81,7 @@
 - **BR-01.03.03 (Chống sửa quyền):** Người dùng không thể tự thay đổi `role`, `hubId` hay `status` qua màn hình hồ sơ cá nhân.
 
 #### Acceptance Criteria (`US-01.03`)
+- **AC-01.03.04** Khi mở hồ sơ, biểu mẫu hiển thị họ tên và số điện thoại đã lưu của người đăng nhập. Nếu tải thất bại, hệ thống không hiển thị biểu mẫu có thể ghi đè dữ liệu.
 - **AC-01.03.01:** *Given* đã đăng nhập, *When* cập nhật `fullName` và `phone` hợp lệ chưa trùng ai, *Then* hệ thống lưu thông tin mới vào CSDL.
 - **AC-01.03.02:** *Given* nhập SĐT đã thuộc về tài khoản khác, *When* lưu hồ sơ, *Then* hệ thống từ chối và báo lỗi trùng số điện thoại.
 - **AC-01.03.03:** *Given* tài khoản không phải `ADMIN`, *When* yêu cầu xem hồ sơ của `userId` khác hoặc gọi khi chưa đăng nhập, *Then* hệ thống từ chối (Anti-IDOR / Fail-Closed).
@@ -92,3 +93,4 @@
 | **TC-01.03.02** | `AC-01.03.02`, `BR-01.03.02` | Từ chối cập nhật nếu số điện thoại mới đã thuộc về người dùng khác | `tests/application/auth_use_cases.test.ts` |
 | **TC-01.03.03** | `AC-01.03.03`, `BR-01.03.01` | Chặn truy cập cập nhật khi thiếu `securityContext` và chặn non-Admin xem profile người khác (Anti-IDOR) | `tests/application/auth_use_cases.test.ts` |
 | **TC-01.03.04** | `AC-01.03.03`, `BR-01.03.01` | Cho phép `ADMIN` xem hồ sơ của nhân sự khác | `tests/application/auth_use_cases.test.ts` |
+| **TC-01.03.05** | `AC-01.03.04`, `BR-01.03.01` | Hiển thị thông tin tài khoản hiện tại trước và sau khi cập nhật | `tests/presentation/actions.test.ts` |
