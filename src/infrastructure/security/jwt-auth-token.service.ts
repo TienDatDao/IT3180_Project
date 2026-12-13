@@ -27,11 +27,17 @@ const LOCKOUT_DURATION_MS = 15 * 60 * 1000;
 
 /** Chu kỳ dọn dẹp bộ nhớ đệm (TTL Sweep): 10 phút (ms) */
 const CLEANUP_INTERVAL_MS = 10 * 60 * 1000;
+const MILLISECONDS_PER_SECOND = 1000;
+
+// Các bundle của Next.js cùng tiến trình phải nhìn thấy cùng danh sách thu hồi.
+const runtime = globalThis as typeof globalThis & {
+  deliveryHubRevokedTokens?: Map<string, number>;
+};
+const revokedUntil = runtime.deliveryHubRevokedTokens ??= new Map<string, number>();
 
 export class JwtAuthTokenService implements IAuthTokenService {
   private readonly secretKey: Secret;
   private readonly defaultExpiresIn: string;
-  private readonly revokedTokenIds: Set<string>;
   private readonly failedAttemptsMap: Map<string, FailedAttemptRecord>;
   private readonly cleanupTimer: NodeJS.Timeout | null = null;
 
@@ -45,7 +51,6 @@ export class JwtAuthTokenService implements IAuthTokenService {
   constructor(secretKey?: string, defaultExpiresIn: string = '1d') {
     this.secretKey = secretKey || env.JWT_SECRET;
     this.defaultExpiresIn = defaultExpiresIn || env.JWT_EXPIRES_IN;
-    this.revokedTokenIds = new Set<string>();
     this.failedAttemptsMap = new Map<string, FailedAttemptRecord>();
 
     // Thiết lập timer định kỳ quét dọn RAM, dùng unref() để không chặn Node.js event loop
@@ -90,7 +95,7 @@ export class JwtAuthTokenService implements IAuthTokenService {
       const decoded = jwt.verify(token, this.secretKey) as AuthTokenPayload;
 
       // Kiểm tra xem token này có trong danh sách thu hồi hay không
-      if (decoded.jti && this.revokedTokenIds.has(decoded.jti)) {
+      if (decoded.jti && revokedUntil.has(decoded.jti)) {
         return null;
       }
 
@@ -101,18 +106,20 @@ export class JwtAuthTokenService implements IAuthTokenService {
   }
 
   /**
-   * Thu hồi token (đưa vào blacklist bộ nhớ).
+   * Chỉ ghi nhận định danh của token có chữ ký hợp lệ đến lúc hết hạn.
    *
    * @param token Chuỗi JWT Token cần thu hồi
+   * @returns Hoàn tất thu hồi, kể cả khi phiên đã hết hạn.
+   * @throws Không ném lỗi khi phiên không còn hợp lệ.
    */
   public async revokeToken(token: string): Promise<void> {
     try {
-      const decoded = jwt.decode(token) as AuthTokenPayload | null;
-      if (decoded?.jti) {
-        this.revokedTokenIds.add(decoded.jti);
+      const decoded = jwt.verify(token, this.secretKey);
+      if (typeof decoded !== 'string' && decoded.jti && decoded.exp !== undefined) {
+        revokedUntil.set(decoded.jti, decoded.exp * MILLISECONDS_PER_SECOND);
       }
     } catch {
-      // Bỏ qua lỗi decode khi thu hồi
+      // Phiên hết hạn hoặc không hợp lệ đã bị từ chối ở bước xác thực.
     }
   }
 
@@ -124,9 +131,9 @@ export class JwtAuthTokenService implements IAuthTokenService {
    */
   public async isTokenRevoked(token: string): Promise<boolean> {
     try {
-      const decoded = jwt.decode(token) as AuthTokenPayload | null;
-      if (decoded?.jti) {
-        return this.revokedTokenIds.has(decoded.jti);
+      const decoded = jwt.verify(token, this.secretKey);
+      if (typeof decoded !== 'string' && decoded.jti) {
+        return revokedUntil.has(decoded.jti);
       }
       return false;
     } catch {
@@ -214,6 +221,9 @@ export class JwtAuthTokenService implements IAuthTokenService {
    */
   private cleanupExpiredRecords(): void {
     const now = new Date();
+    for (const [id, expiresAt] of revokedUntil) {
+      if (expiresAt <= now.getTime()) revokedUntil.delete(id);
+    }
     for (const [key, record] of this.failedAttemptsMap.entries()) {
       if (record.lockedUntil && record.lockedUntil <= now) {
         this.failedAttemptsMap.delete(key);
@@ -230,7 +240,6 @@ export class JwtAuthTokenService implements IAuthTokenService {
     if (this.cleanupTimer) {
       clearInterval(this.cleanupTimer);
     }
-    this.revokedTokenIds.clear();
     this.failedAttemptsMap.clear();
   }
 }
