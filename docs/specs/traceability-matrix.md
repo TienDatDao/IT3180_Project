@@ -8,6 +8,7 @@ Tài liệu này cung cấp danh sách truy xuất tức thời giữa **Chức 
 ## 1. Cách sử dụng Truy xuất 2 chiều
 
 - **Truy xuất xuôi (`UC -> US -> AC -> TC`):** Tìm theo cột `UC ID` để lấy toàn bộ `US`, `AC`, `TC` và file test tương ứng của chức năng đó.
+- [Kiểm thử CI](../fixes/22-ci-lifecycle.md) chạy bộ vòng đời UC01–UC23 với PostgreSQL và kiểm tra kiểu, build toàn hệ thống.
 - **Truy xuất ngược khi có lỗi (`TC -> AC -> US -> BR`):** Tìm theo `TC ID` hoặc tên test bị fail trong `File Test` để lần ngược về `AC`, `US` và `BR` đang bị vi phạm, từ đó mở đúng file Spec `docs/specs/Fxx-*.md` và Use Case code liên quan.
 
 ---

@@ -107,7 +107,8 @@ describe('Delivery Hub E2E Full Lifecycle Test Suite (Application -> Infra -> Do
       await prisma.$connect();
       await prisma.$queryRaw`SELECT 1`;
       isDbConnected = true;
-    } catch {
+    } catch (error: unknown) {
+      if (process.env.CI) throw error;
       console.warn('⚠️ [E2E] Không thể kết nối tới PostgreSQL. Bỏ qua E2E Live DB Tests.');
       isDbConnected = false;
       return;
