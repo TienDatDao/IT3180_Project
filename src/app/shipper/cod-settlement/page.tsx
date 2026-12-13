@@ -5,9 +5,7 @@ import { Wallet, CheckCircle2, Package, ArrowRight, AlertCircle, Clock, RefreshC
 import { Button } from '../../../presentation/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '../../../presentation/components/ui/card';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../../presentation/components/ui/table';
-import { createCODSettlementAction } from '../../../presentation/actions/cod.actions';
-import { getOrderListAction } from '../../../presentation/actions/order.actions';
-import { ORDER_STATUS } from '../../../domain/constants/order-status.constant';
+import { createCODSettlementAction, listUnsettledAction } from '../../../presentation/actions/cod.actions';
 import { useAudioFeedback } from '../../../presentation/hooks/use-audio-feedback';
 import { isSuccess, isFailure } from '../../../application/interfaces';
 
@@ -16,7 +14,6 @@ interface DeliveredOrderItem {
   trackingCode: string;
   receiverName: string;
   codAmount: number;
-  deliveredAt: string;
 }
 
 export default function ShipperCODSettlementPage() {
@@ -29,25 +26,23 @@ export default function ShipperCODSettlementPage() {
 
   const { playSuccess, playError } = useAudioFeedback();
 
-  const loadDeliveredOrders = async () => {
+  const [page, setPage] = useState<number>(1);
+  const [hasNext, setHasNext] = useState<boolean>(false);
+  const loadDeliveredOrders = async (requested: number = page): Promise<void> => {
     setIsLoading(true);
+    setErrorMessage(null);
+    setSelectedIds([]);
+    setDeliveredOrders([]);
     try {
-      const res = await getOrderListAction({ page: 1, limit: 50, status: ORDER_STATUS.DELIVERED });
+      const res = await listUnsettledAction(requested);
       if (res.success) {
-        const codOrders = res.data.items
-          .filter((ord) => ord.codAmount > 0)
-          .map((ord) => ({
-            id: ord.id,
-            trackingCode: ord.trackingCode,
-            receiverName: ord.receiverName,
-            codAmount: ord.codAmount,
-            deliveredAt: new Date(ord.createdAt).toLocaleDateString('vi-VN'),
-          }));
-        setDeliveredOrders(codOrders);
-        setSelectedIds(codOrders.map((o) => o.id));
-      }
+        setPage(requested);
+        setHasNext(res.data.hasNext);
+        setDeliveredOrders(res.data.items);
+        setSelectedIds(res.data.items.map((item: DeliveredOrderItem): string => item.id));
+      } else if (isFailure(res)) setErrorMessage(res.error);
     } catch {
-      // Ignore
+      setErrorMessage('Không tải được đơn cần nộp. Vui lòng thử lại.');
     } finally {
       setIsLoading(false);
     }
@@ -90,8 +85,7 @@ export default function ShipperCODSettlementPage() {
         setSettlementSuccess(
           `Đã tạo phiên nộp tiền COD ${res.data.settlementCode} thành công! Vui lòng nộp ${res.data.totalCodAmount.toLocaleString('vi-VN')} đ tiền mặt cho Quản lý trạm để đối soát.`
         );
-        setDeliveredOrders((prev) => prev.filter((o) => !selectedIds.includes(o.id)));
-        setSelectedIds([]);
+        await loadDeliveredOrders(1);
       } else if (isFailure(res)) {
         playError();
         setErrorMessage(res.error || 'Tạo phiên nộp tiền thất bại');
@@ -113,7 +107,7 @@ export default function ShipperCODSettlementPage() {
           </p>
         </div>
 
-        <Button variant="ghost" size="sm" onClick={loadDeliveredOrders} disabled={isLoading}>
+        <Button variant="ghost" size="sm" onClick={(): void => { void loadDeliveredOrders(); }} disabled={isLoading || isPending}>
           <RefreshCw className={`w-4 h-4 text-slate-500 ${isLoading ? 'animate-spin' : ''}`} />
         </Button>
       </div>
@@ -190,10 +184,6 @@ export default function ShipperCODSettlementPage() {
                   <span className="font-mono text-xs font-bold text-emerald-700 block">
                     +{order.codAmount.toLocaleString('vi-VN')} ₫
                   </span>
-                  <span className="text-[10px] text-slate-400 flex items-center justify-end gap-1">
-                    <Clock className="w-3 h-3" />
-                    {order.deliveredAt}
-                  </span>
                 </div>
               </div>
             );
@@ -206,6 +196,13 @@ export default function ShipperCODSettlementPage() {
       </div>
 
       {/* Submit Button */}
+      <nav className="flex items-center justify-between text-xs" aria-label="Đơn chờ nộp COD">
+        <Button variant="outline" size="sm" disabled={isLoading || isPending || page === 1}
+          onClick={(): void => { void loadDeliveredOrders(page - 1); }}>Trang trước</Button>
+        <span>Trang {page} · Nộp theo từng trang</span>
+        <Button variant="outline" size="sm" disabled={isLoading || isPending || !hasNext}
+          onClick={(): void => { void loadDeliveredOrders(page + 1); }}>Trang sau</Button>
+      </nav>
       <Button
         variant="accent"
         size="lg"

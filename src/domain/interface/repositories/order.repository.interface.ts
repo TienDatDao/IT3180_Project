@@ -89,7 +89,7 @@ export interface IOrderRepository {
   /**
    * Lấy danh sách đơn hàng đã giao thành công (DELIVERED, PAID) có thu COD nhưng chưa đối soát (UC22).
    */
-  findUnsettledCodOrdersByShipper(shipperId: string | number): Promise<Order[]>;
+  findUnsettledCodOrdersByShipper(shipperId: string | number, hubId: string, skip: number, take: number): Promise<Order[]>;
 
   /**
    * Tìm kiếm đơn hàng phân trang theo nhiều tiêu chí lọc (UC10).

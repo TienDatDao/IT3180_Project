@@ -8,6 +8,7 @@
  */
 
 import { USER_ROLE, type CODSettlement, type Hub } from '../../domain';
+import { ListUnsettledUseCase, type UnsettledPage } from '../../application/use-cases/cod/list-unsettled.use-case';
 import {
   GetHubStatisticsQuerySchema,
   CreateCODSettlementInputSchema,
@@ -27,6 +28,17 @@ import { formatZodFailure, safeRevalidatePath } from './action-utils.helper';
 
 /** Các vai trò quản trị có quyền xem thống kê và duyệt đối soát */
 const COD_MANAGEMENT_ROLES = [USER_ROLE.ADMIN, USER_ROLE.HUB_MANAGER];
+
+/**
+ * @param page Số trang danh sách đơn chưa nộp.
+ * @returns Đơn đủ điều kiện theo phiên hiện tại.
+ * @throws Nếu không thể kiểm tra phiên.
+ */
+export async function listUnsettledAction(page: number): Promise<Result<UnsettledPage, string>> {
+  const session = await requireAuth([USER_ROLE.SHIPPER]);
+  if (isFailure(session)) return failure(session.error);
+  return new ListUnsettledUseCase(appContainer.orderRepository).execute(session.data, page);
+}
 
 /**
  * Server Action: Báo cáo & Thống kê hiệu suất trạm và KPI giao hàng của Shipper (UC21).
