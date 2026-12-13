@@ -6,6 +6,7 @@
 
 export * from './check-in-hub.use-case';
 export * from './assign-orders.use-case';
+export * from './get-dispatch-shippers.use-case';
 export * from './mark-delivered.use-case';
 export * from './mark-failed-attempt.use-case';
 export * from './process-return.use-case';

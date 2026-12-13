@@ -22,10 +22,11 @@ import {
   type ProcessReturnOrderInputDTO,
 } from '../../application/dtos/shipment.dto';
 import type { Result } from '../../application/interfaces';
+import type { DispatchShipperDTO } from '../../application/use-cases/shipments';
 import { failure, isFailure } from '../../application/interfaces';
 import type { OrderStatus } from '../../domain/constants/order-status.constant';
 import { appContainer } from '../../infrastructure/di';
-import { requireAuth, resolveRequiredHubId } from './session.helper';
+import { getEffectiveHubId, requireAuth, resolveRequiredHubId } from './session.helper';
 import { parseActionInput } from './form-parser.helper';
 import { formatZodFailure, safeRevalidatePath } from './action-utils.helper';
 
@@ -34,6 +35,14 @@ const HUB_OPERATOR_ROLES = [USER_ROLE.ADMIN, USER_ROLE.HUB_MANAGER, USER_ROLE.HU
 
 /** Các vai trò có thể thao tác phát hàng ngoài hiện trường */
 const DELIVERY_EXECUTION_ROLES = [USER_ROLE.SHIPPER, USER_ROLE.ADMIN];
+
+/** Trả về lựa chọn giao hàng của trạm trong phiên, không nhận ID trạm từ trình duyệt. */
+export async function getDispatchShippersAction(): Promise<Result<DispatchShipperDTO[]>> {
+  const session = await requireAuth(HUB_OPERATOR_ROLES);
+  if (isFailure(session)) return session;
+  const hubId: string | null = await getEffectiveHubId(session.data);
+  return appContainer.shipments.getDispatchShippers().execute({ ...session.data, hubId });
+}
 
 /**
  * Server Action: Quét mã Inbound nhập kho trạm (UC15).
