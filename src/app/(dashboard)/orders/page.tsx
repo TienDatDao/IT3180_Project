@@ -41,6 +41,7 @@ export default async function OrdersListPage({ searchParams }: OrdersPageProps) 
       {
         page,
         limit: 25,
+        hasCod: codFilter === 'has_cod' ? true : codFilter === 'no_cod' ? false : undefined,
         trackingCode: searchTerm && searchTerm.startsWith('TRK') ? searchTerm : undefined,
         receiverPhone: searchTerm && !searchTerm.startsWith('TRK') ? searchTerm : undefined,
         status: statusFilter,
@@ -55,20 +56,12 @@ export default async function OrdersListPage({ searchParams }: OrdersPageProps) 
     }
   }
 
-  let items = ordersData?.items ?? [];
-
-  // Lọc thêm theo điều kiện COD ở client/view nếu có
-  if (codFilter === 'has_cod') {
-    items = items.filter((o) => o.codAmount > 0);
-  } else if (codFilter === 'no_cod') {
-    items = items.filter((o) => o.codAmount === 0);
-  }
+  const items = ordersData?.items ?? [];
 
   const total = ordersData?.total ?? 0;
   const totalPages = ordersData?.totalPages ?? 1;
 
-  // Tính tổng tiền COD của danh sách hiện tại
-  const totalCodAmount = items.reduce((acc, curr) => acc + (curr.codAmount || 0), 0);
+  const totalCodAmount: number = ordersData?.totalCodAmount ?? 0;
 
   return (
     <div className="space-y-3">

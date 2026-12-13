@@ -69,7 +69,8 @@ export class GetOrderListUseCase
       const page = query.page ?? 1;
       const limit = query.limit ?? 10;
 
-      const { orders, total } = await this.orderRepository.search({
+      const { orders, total, totalCodAmount } = await this.orderRepository.search({
+        hasCod: query.hasCod,
         trackingCode: query.trackingCode,
         senderPhone: query.senderPhone,
         receiverPhone: query.receiverPhone,
@@ -135,6 +136,7 @@ export class GetOrderListUseCase
       const totalPages = Math.ceil(total / limit) || 1;
 
       const output: OrderListOutputDTO = {
+        totalCodAmount,
         items,
         total,
         page,

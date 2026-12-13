@@ -302,12 +302,14 @@ export class PrismaOrderRepository implements IOrderRepository {
    * Tận dụng tối đa 12 chỉ mục đã thiết kế.
    *
    * @param {OrderSearchCriteria} criteria Bộ tiêu chí lọc
-   * @returns {Promise<{ orders: Order[]; total: number }>}
+   * @returns Dữ liệu một trang và số liệu tổng hợp trên toàn bộ kết quả.
+   * @throws Nếu giao dịch đọc thất bại.
    */
   public async search(
     criteria: OrderSearchCriteria
-  ): Promise<{ orders: Order[]; total: number }> {
+  ): Promise<{ orders: Order[]; total: number; totalCodAmount: number }> {
     const where: Prisma.OrderWhereInput = {};
+    if (criteria.hasCod !== undefined) where.codAmount = criteria.hasCod ? { gt: 0 } : 0;
 
     if (criteria.trackingCode) {
       where.trackingCode = {
@@ -349,19 +351,20 @@ export class PrismaOrderRepository implements IOrderRepository {
     const limit = Math.max(1, Math.min(100, criteria.limit ?? 20));
     const skip = (page - 1) * limit;
 
-    const [total, rawOrders] = await Promise.all([
-      this.prisma.order.count({ where }),
+    const [summary, rawOrders] = await this.prisma.$transaction([
+      this.prisma.order.aggregate({ where, _count: { _all: true }, _sum: { codAmount: true } }),
       this.prisma.order.findMany({
         where,
         skip,
         take: limit,
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       }),
-    ]);
+    ], { isolationLevel: 'RepeatableRead' });
 
     return {
       orders: rawOrders.map(OrderMapper.toDomain),
-      total,
+      total: summary._count._all,
+      totalCodAmount: Number(summary._sum.codAmount ?? 0),
     };
   }
 

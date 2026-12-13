@@ -46,6 +46,7 @@
 > **Để** theo dõi vận hành tại trạm hoặc danh sách đơn được phân công cho bản thân.
 
 #### Business Rules (`US-03.02`)
+- **BR-03.02.03** Áp dụng điều kiện thu hộ trước phân trang, dùng chung điều kiện lọc cho tổng tiền và tổng số bản ghi.
 - **BR-03.02.01 (Hub Isolation & Data Ownership - Anti-BOLA):**
   - `ADMIN`: xem được đơn hàng toàn quốc.
   - `HUB_MANAGER` / `HUB_STAFF`: chỉ xem được danh sách và chi tiết đơn thuộc trạm của mình (`currentHubId === securityContext.hubId`).
@@ -53,6 +54,7 @@
 - **BR-03.02.02 (Giới hạn từ khóa chống DB DoS):** Độ dài từ khóa tìm kiếm tối đa `100` ký tự (`MAX_SEARCH_TERM_LENGTH = 100`), định danh tra cứu tối đa `50` ký tự.
 
 #### Acceptance Criteria (`US-03.02`)
+- **AC-03.02.03** Khi trang chỉ chứa một đơn, tổng tiền vẫn bao gồm mọi đơn khớp bộ lọc.
 - **AC-03.02.01:** *Given* nhân sự trạm A đã đăng nhập, *When* lọc danh sách đơn hoặc xem chi tiết đơn thuộc trạm A, *Then* hệ thống trả về thông tin đơn cùng danh sách `order_status_logs`.
 - **AC-03.02.02:** *Given* nhân sự trạm A hoặc Shipper X, *When* yêu cầu xem đơn thuộc trạm B hoặc đơn gán cho Shipper Y, *Then* hệ thống từ chối hoặc khóa cứng phạm vi lọc về đúng trạm A / Shipper X.
 
@@ -60,6 +62,7 @@
 | TC ID | Liên kết AC / BR | Mô tả kịch bản kiểm thử | File Test |
 | :--- | :--- | :--- | :--- |
 | **TC-03.02.01** | `AC-03.02.01`, `BR-03.02.01` | Tìm kiếm, lọc phân trang danh sách đơn và lấy chi tiết kèm Audit Logs | `tests/application/order_use_cases.test.ts`, `tests/infrastructure/repositories.test.ts` |
+| **TC-03.02.03** | `AC-03.02.03`, `BR-03.02.03` | Khi trang chỉ chứa một đơn, tổng tiền vẫn bao gồm mọi đơn khớp bộ lọc. | `tests/application/order_use_cases.test.ts` |
 | **TC-03.02.02** | `AC-03.02.02`, `BR-03.02.01` | Ép Hub Isolation khi lọc danh sách và chặn xem chi tiết đơn của trạm khác (Anti-BOLA) | `tests/application/order_use_cases.test.ts` |
 
 ---
