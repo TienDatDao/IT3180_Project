@@ -32,11 +32,8 @@ import { requireAuth, getEffectiveHubId } from './session.helper';
 import { parseActionInput } from './form-parser.helper';
 import { formatZodFailure, safeRevalidatePath } from './action-utils.helper';
 
-/** Các vai trò được phép tạo và sửa đổi đơn hàng tại trạm */
+/** Nhân sự thao tác đơn tại trạm, bao gồm hủy và nhập lô trong phạm vi được phép. */
 const ORDER_OPERATOR_ROLES = [USER_ROLE.ADMIN, USER_ROLE.HUB_MANAGER, USER_ROLE.HUB_STAFF];
-
-/** Các vai trò quản lý cấp cao có quyền hủy đơn và import hàng loạt */
-const ORDER_ADMIN_ROLES = [USER_ROLE.ADMIN, USER_ROLE.HUB_MANAGER];
 
 /**
  * Chuyển đổi các trường số liệu của đơn hàng từ chuỗi sang number (khi submit qua FormData).
@@ -232,7 +229,7 @@ export async function cancelOrderAction(
   input: CancelOrderInputDTO | FormData
 ): Promise<Result<{ message: string }, string>> {
   try {
-    const sessionRes = await requireAuth(ORDER_ADMIN_ROLES);
+    const sessionRes = await requireAuth(ORDER_OPERATOR_ROLES);
     if (isFailure(sessionRes)) {
       return failure(sessionRes.error);
     }
@@ -270,7 +267,7 @@ export async function importOrdersAction(
   input: ImportOrdersInputDTO | FormData
 ): Promise<Result<ImportOrdersResultDTO, string>> {
   try {
-    const sessionRes = await requireAuth(ORDER_ADMIN_ROLES);
+    const sessionRes = await requireAuth(ORDER_OPERATOR_ROLES);
     if (isFailure(sessionRes)) {
       return failure(sessionRes.error);
     }

@@ -365,6 +365,40 @@ describe('Presentation Layer: Server Actions Test Suite (UC01 - UC23)', () => {
       __setMockCookie(AUTH_COOKIE_NAME, token);
     });
 
+    it('TC-03.04.04 / TC-03.05.05 | staff can import and cancel only in their hub', async (): Promise<void> => {
+      const staff = { userId: 'staff-01', username: 'staff', role: USER_ROLE.HUB_STAFF, hubId: 'hub-01' };
+      const row = {
+        currentHubId: 'hub-02', senderName: 'Shop A', senderPhone: '0912345678', senderAddress: '1 Phố Huế',
+        receiverName: 'Khách B', receiverPhone: '0987654321', receiverAddress: '10 Cầu Giấy',
+        receiverProvince: 'Hà Nội', receiverDistrict: 'Cầu Giấy', weightGram: 500,
+        lengthCm: 10, widthCm: 10, heightCm: 10, codAmount: 0, paymentBy: PAYMENT_BY.SENDER,
+      };
+      __setMockCookie(AUTH_COOKIE_NAME, appContainer.authTokenService.generateToken(staff));
+      const result = await importOrdersAction({ orders: [row] });
+      assert.ok(result.success);
+      assert.equal(result.data.successCount, 1);
+      const order = await orderRepo.findByTrackingCode(result.data.trackingCodes[0]);
+      assert.ok(order);
+      assert.equal(order.getCurrentHubId(), staff.hubId);
+      const id: string = String(order.getId());
+      const cancellation = { id, reason: 'Khách hủy đơn' };
+      assert.equal((await cancelOrderAction({ id, reason: '' })).success, false);
+      for (const actor of [
+        { ...staff, role: USER_ROLE.SHIPPER },
+        { ...staff, hubId: 'hub-02' },
+        { ...staff, hubId: null },
+      ]) {
+        __setMockCookie(AUTH_COOKIE_NAME, appContainer.authTokenService.generateToken(actor));
+        assert.equal((await cancelOrderAction(cancellation)).success, false);
+        if (actor.role === USER_ROLE.SHIPPER || !actor.hubId) {
+          assert.equal((await importOrdersAction({ orders: [row] })).success, false);
+        }
+      }
+      __setMockCookie(AUTH_COOKIE_NAME, appContainer.authTokenService.generateToken(staff));
+      assert.ok((await cancelOrderAction(cancellation)).success);
+      assert.equal(orderRepo.statusLogs.at(-1)?.getActorId(), staff.userId);
+    });
+
     it('creates, lists, gets detail, updates and cancels orders', async () => {
       // 1. Tạo đơn hàng mới (UC09)
       const createRes = await createOrderAction({

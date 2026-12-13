@@ -98,16 +98,19 @@
 - **BR-03.04.01 (Cấm xóa cứng đơn hàng):** Đơn hàng **không bao giờ bị `DELETE` khỏi CSDL**; thao tác hủy chỉ chuyển `currentStatus` sang trạng thái kết thúc `CANCELLED` và ghi nhận lý do vào `order_status_logs` trong Transaction ACID.
 - **BR-03.04.02 (Điều kiện trạng thái được phép hủy):** Không được hủy đơn đã `CANCELLED`, đã giao thành công (`DELIVERED`), đã hoàn trả (`RETURNED`), hoặc đang trên đường giao (`OUT_FOR_DELIVERY` - phải báo thất bại trước).
 - **BR-03.04.03 (Phân quyền & Lý do bắt buộc):** `SHIPPER` không có quyền hủy đơn; nhân sự trạm chỉ hủy đơn tại trạm của mình; bắt buộc nhập `reason`.
+- **BR-03.04.04** Server Action cho phép nhân viên kho hủy đơn đủ điều kiện tại trạm trực thuộc.
 
 #### Acceptance Criteria (`US-03.04`)
 - **AC-03.04.01:** *Given* đơn ở trạng thái `CREATED` hoặc `AT_HUB`, *When* nhân sự hợp lệ gửi yêu cầu hủy kèm `reason`, *Then* trạng thái đổi thành `CANCELLED` và tạo bản ghi `OrderStatusLog`.
 - **AC-03.04.02:** *Given* đơn đang `OUT_FOR_DELIVERY` hoặc đã `DELIVERED`, hoặc người gọi là `SHIPPER`/trạm khác, hoặc thiếu `reason`, *When* gửi yêu cầu hủy, *Then* hệ thống từ chối.
+- **AC-03.04.04** Nhân viên kho cùng trạm hủy được đơn vừa nhập, nhật ký ghi đúng mã người hủy.
 
 #### Test Cases (`US-03.04`)
 | TC ID | Liên kết AC / BR | Mô tả kịch bản kiểm thử | File Test |
 | :--- | :--- | :--- | :--- |
 | **TC-03.04.01** | `AC-03.04.01`, `BR-03.04.01` | Hủy đơn khi đang tại trạm và ghi nhận `OrderStatusLog` | `tests/application/order_use_cases.test.ts`, `tests/presentation/actions.test.ts` |
 | **TC-03.04.02** | `AC-03.04.02`, `BR-03.04.02`, `BR-03.04.03` | Chặn `SHIPPER` hoặc trạm khác hủy đơn; kiểm tra bắt buộc nhập lý do hủy | `tests/application/order_use_cases.test.ts`, `tests/application/dtos_validation.test.ts` |
+| **TC-03.04.04** | `AC-03.04.04`, `BR-03.04.04` | Hủy đơn đã nhập bằng quyền nhân viên kho và kiểm tra người hủy. | `tests/presentation/actions.test.ts` |
 
 ---
 
@@ -121,13 +124,16 @@
 #### Business Rules (`US-03.05`)
 - **BR-03.05.01 (Giới hạn batch chống OOM DoS):** Mỗi lần import chỉ xử lý tối đa `200` đơn (`MAX_IMPORT_BATCH_SIZE = 200`).
 - **BR-03.05.02 (Hub Isolation & Cô lập lỗi từng dòng):** Nhân sự trạm chỉ được import vào trạm trực thuộc; dòng lỗi validation sẽ được ghi nhận vào mảng `errors` theo số dòng mà không làm hỏng kết quả thống kê.
+- **BR-03.05.05** Nhân viên kho được nhập lô tại bưu cục của tài khoản. Trạm tiếp nhận trên từng dòng không thể đổi phạm vi này.
 
 #### Acceptance Criteria (`US-03.05`)
 - **AC-03.05.01:** *Given* danh sách `<= 200` đơn hợp lệ, *When* thực thi import, *Then* hệ thống tạo toàn bộ đơn hợp lệ, trả về `successCount` và danh sách `trackingCodes`.
 - **AC-03.05.02:** *Given* mảng vượt quá `200` đơn, *When* gửi DTO, *Then* Zod từ chối ngay để chống tấn công DoS.
+- **AC-03.05.05** Nhân viên có trạm nhập được đơn. Đơn được gán đúng trạm tài khoản kể cả khi dòng nhập ghi trạm khác. Shipper và nhân viên thiếu trạm bị từ chối.
 
 #### Test Cases (`US-03.05`)
 | TC ID | Liên kết AC / BR | Mô tả kịch bản kiểm thử | File Test |
 | :--- | :--- | :--- | :--- |
 | **TC-03.05.01** | `AC-03.05.01`, `BR-03.05.02` | Import lô đơn hàng thành công và sinh đủ mã vận đơn | `tests/application/order_use_cases.test.ts` |
 | **TC-03.05.02** | `AC-03.05.02`, `BR-03.05.01` | Chặn batch vượt quá giới hạn tối đa (`MAX_IMPORT_BATCH_SIZE`) | `tests/application/dtos_validation.test.ts` |
+| **TC-03.05.05** | `AC-03.05.05`, `BR-03.05.05` | Nhập dưới vai trò nhân viên trạm và kiểm tra trạm thực tế, quyền của shipper cùng tài khoản thiếu trạm. | `tests/presentation/actions.test.ts` |

@@ -49,8 +49,10 @@ Tài liệu này cung cấp danh sách truy xuất tức thời giữa **Chức 
 | `F03` | `UC12` | `US-03.03` | `BR-03.03.02` | `AC-03.03.02` | `TC-03.03.02` | `tests/application/order_use_cases.test.ts` | [`F03`](./F03-order-management.md) |
 | `F03` | `UC13` | `US-03.04` | `BR-03.04.01` | `AC-03.04.01` | `TC-03.04.01` | `tests/application/order_use_cases.test.ts`, `tests/presentation/actions.test.ts` | [`F03`](./F03-order-management.md) |
 | `F03` | `UC13` | `US-03.04` | `BR-03.04.02`, `BR-03.04.03` | `AC-03.04.02` | `TC-03.04.02` | `tests/application/order_use_cases.test.ts`, `tests/application/dtos_validation.test.ts` | [`F03`](./F03-order-management.md) |
+| `F03` | `UC13` | `US-03.04` | `BR-03.04.04` | `AC-03.04.04` | `TC-03.04.04` | `tests/presentation/actions.test.ts` | [`F03`](./F03-order-management.md) |
 | `F03` | `UC14` | `US-03.05` | `BR-03.05.02` | `AC-03.05.01` | `TC-03.05.01` | `tests/application/order_use_cases.test.ts` | [`F03`](./F03-order-management.md) |
 | `F03` | `UC14` | `US-03.05` | `BR-03.05.01` | `AC-03.05.02` | `TC-03.05.02` | `tests/application/dtos_validation.test.ts` | [`F03`](./F03-order-management.md) |
+| `F03` | `UC14` | `US-03.05` | `BR-03.05.05` | `AC-03.05.05` | `TC-03.05.05` | `tests/presentation/actions.test.ts` | [`F03`](./F03-order-management.md) |
 
 ---
 
