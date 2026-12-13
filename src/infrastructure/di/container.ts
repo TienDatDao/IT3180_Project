@@ -50,6 +50,7 @@ import {
   GetPublicTrackingUseCase,
   CheckInHubUseCase,
   AssignOrdersToShipperUseCase,
+  GetDispatchShippersUseCase,
   MarkDeliveredUseCase,
   MarkFailedAttemptUseCase,
   ProcessReturnOrderUseCase,
@@ -118,6 +119,7 @@ export class AppContainer {
   // Phân hệ 4: Điều phối vận chuyển (UC15 - UC20)
   private _checkInHubUseCase?: CheckInHubUseCase;
   private _assignOrdersToShipperUseCase?: AssignOrdersToShipperUseCase;
+  private _dispatchShippers?: GetDispatchShippersUseCase;
   private _markDeliveredUseCase?: MarkDeliveredUseCase;
   private _markFailedAttemptUseCase?: MarkFailedAttemptUseCase;
   private _processReturnOrderUseCase?: ProcessReturnOrderUseCase;
@@ -178,6 +180,7 @@ export class AppContainer {
     this._getPublicTrackingUseCase = undefined;
     this._checkInHubUseCase = undefined;
     this._assignOrdersToShipperUseCase = undefined;
+    this._dispatchShippers = undefined;
     this._markDeliveredUseCase = undefined;
     this._markFailedAttemptUseCase = undefined;
     this._processReturnOrderUseCase = undefined;
@@ -316,6 +319,8 @@ export class AppContainer {
    */
   public get shipments() {
     return {
+      getDispatchShippers: (): GetDispatchShippersUseCase =>
+        (this._dispatchShippers ??= new GetDispatchShippersUseCase(this.userRepository)),
       checkInHub: (): CheckInHubUseCase =>
         (this._checkInHubUseCase ??= new CheckInHubUseCase(
           this.orderRepository,

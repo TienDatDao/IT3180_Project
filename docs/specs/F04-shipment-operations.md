@@ -43,14 +43,17 @@
 #### Business Rules (`US-04.02`)
 - **BR-04.02.01 (Điều kiện Shipper):** Shipper được gán phải có `role = SHIPPER`, `status = ACTIVE`, và thuộc đúng trạm thực hiện điều phối.
 - **BR-04.02.02 (Giới hạn batch & Transaction):** Tối đa `100` đơn mỗi lần gán (`MAX_ASSIGN_BATCH_SIZE = 100`); chỉ gán các đơn đang `AT_HUB` tại trạm và thực thi atomically.
+- **BR-04.02.03** Danh sách bàn giao chỉ chứa mã và họ tên của shipper đang hoạt động ở trạm thao tác. Chỉ nhân viên kho, quản lý và Admin đã chọn trạm được xem.
 
 #### Acceptance Criteria (`US-04.02`)
 - **AC-04.02.01:** *Given* Shipper hợp lệ cùng trạm và danh sách `<= 100` đơn đang `AT_HUB`, *When* xác nhận gán, *Then* toàn bộ đơn hợp lệ chuyển sang `OUT_FOR_DELIVERY`, gán `assignedShipperId` và tạo Audit Log.
+- **AC-04.02.02** Nhân viên trạm thấy các shipper khả dụng của đúng trạm, kể cả khi không có quyền xem danh bạ nhân sự. Admin cần chọn trạm trước.
 
 #### Test Cases (`US-04.02`)
 | TC ID | Liên kết AC / BR | Mô tả kịch bản kiểm thử | File Test |
 | :--- | :--- | :--- | :--- |
 | **TC-04.02.01** | `AC-04.02.01`, `BR-04.02.01`, `BR-04.02.02` | Gán lô đơn cho Shipper cùng trạm atomically sang `OUT_FOR_DELIVERY` | `tests/application/shipment_use_cases.test.ts`, `tests/infrastructure/repositories.test.ts`, `tests/e2e/delivery_hub_lifecycle.e2e.test.ts` |
+| **TC-04.02.02** | `AC-04.02.02`, `BR-04.02.03` | Kiểm tra quyền truy cập, trạm, trạng thái và các trường trả về cho ô chọn shipper. | `tests/presentation/dispatch-shippers.test.ts` |
 
 ---
 

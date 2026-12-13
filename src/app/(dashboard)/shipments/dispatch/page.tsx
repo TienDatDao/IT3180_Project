@@ -8,12 +8,13 @@ import { Card, CardContent } from '../../../../presentation/components/ui/card';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../../../presentation/components/ui/table';
 import { OrderStatusBadge } from '../../../../presentation/components/ui/badge';
 import { ORDER_STATUS } from '../../../../domain/constants/order-status.constant';
-import { USER_ROLE } from '../../../../domain/constants/roles.constant';
+import { isFailure } from '../../../../application/interfaces';
+import type { DispatchShipperDTO } from '../../../../application/use-cases/shipments';
+import type { OrderListItemDTO } from '../../../../application/dtos/order.dto';
 import { useServerAction } from '../../../../presentation/hooks/use-server-action';
 import { useAudioFeedback } from '../../../../presentation/hooks/use-audio-feedback';
-import { assignOrdersToShipperAction } from '../../../../presentation/actions/shipment.actions';
+import { assignOrdersToShipperAction, getDispatchShippersAction } from '../../../../presentation/actions/shipment.actions';
 import { getOrderListAction } from '../../../../presentation/actions/order.actions';
-import { getStaffListAction } from '../../../../presentation/actions/staff.actions';
 
 interface OrderDispatchItem {
   id: string;
@@ -26,16 +27,10 @@ interface OrderDispatchItem {
   codAmount: number;
 }
 
-interface ShipperOption {
-  id: string;
-  name: string;
-  phone: string;
-  zone: string;
-}
-
-export default function DispatchOrdersPage() {
+export default function DispatchOrdersPage(): React.ReactElement {
   const [ordersAtHub, setOrdersAtHub] = useState<OrderDispatchItem[]>([]);
-  const [shippersList, setShippersList] = useState<ShipperOption[]>([]);
+  const [shippersList, setShippersList] = useState<DispatchShipperDTO[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [isLoadingData, setIsLoadingData] = useState(true);
 
   const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
@@ -44,17 +39,24 @@ export default function DispatchOrdersPage() {
 
   const { playSuccess, playError } = useAudioFeedback();
 
-  const loadData = async () => {
+  const loadData = async (): Promise<void> => {
     setIsLoadingData(true);
+    setLoadError(null);
+    setShippersList([]);
+    setSelectedOrderIds([]);
+    setSelectedShipperId('');
+    setOrdersAtHub([]);
     try {
       const [orderRes, staffRes] = await Promise.all([
         getOrderListAction({ page: 1, limit: 50, status: ORDER_STATUS.AT_HUB }),
-        getStaffListAction({ page: 1, limit: 50, role: USER_ROLE.SHIPPER }),
+        getDispatchShippersAction(),
       ]);
 
-      if (orderRes.success) {
-        setOrdersAtHub(
-          orderRes.data.items.map((ord) => ({
+      if (isFailure(staffRes)) return setLoadError(staffRes.error);
+      if (isFailure(orderRes)) return setLoadError(orderRes.error);
+      setShippersList(staffRes.data);
+      setOrdersAtHub(
+          orderRes.data.items.map((ord: OrderListItemDTO): OrderDispatchItem => ({
             id: ord.id,
             trackingCode: ord.trackingCode,
             receiverName: ord.receiverName,
@@ -64,21 +66,9 @@ export default function DispatchOrdersPage() {
             weightGram: ord.weightGram,
             codAmount: ord.codAmount,
           }))
-        );
-      }
-
-      if (staffRes.success) {
-        setShippersList(
-          staffRes.data.items.map((s) => ({
-            id: s.id,
-            name: s.fullName,
-            phone: s.phone,
-            zone: s.hubName || 'Khu vực bưu cục',
-          }))
-        );
-      }
+      );
     } catch {
-      // Ignore
+      setLoadError('Không thể tải dữ liệu bàn giao. Hãy thử làm mới.');
     } finally {
       setIsLoadingData(false);
     }
@@ -189,20 +179,21 @@ export default function DispatchOrdersPage() {
       <Card className="border-slate-200 bg-white shadow-xs">
         <CardContent className="p-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+            <label htmlFor="dispatch-shipper" className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <User className="w-4 h-4 text-primary" />
               Chọn Shipper nhận hàng:
             </label>
             <select
+              id="dispatch-shipper"
               value={selectedShipperId}
-              onChange={(e) => setSelectedShipperId(e.target.value)}
-              disabled={isPending}
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>): void => setSelectedShipperId(e.target.value)}
+              disabled={isPending || isLoadingData || !shippersList.length}
               className="h-9 px-3 rounded-lg border border-slate-300 text-xs text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-primary min-w-[260px]"
             >
-              <option value="">-- Chọn nhân viên giao hàng --</option>
-              {shippersList.map((shipper) => (
+              <option value="">{isLoadingData ? 'Đang tải…' : '-- Chọn nhân viên giao hàng --'}</option>
+              {shippersList.map((shipper: DispatchShipperDTO): React.ReactElement => (
                 <option key={shipper.id} value={shipper.id}>
-                  {shipper.name} ({shipper.zone})
+                  {shipper.name} (#{shipper.id})
                 </option>
               ))}
             </select>
@@ -228,6 +219,10 @@ export default function DispatchOrdersPage() {
       </Card>
 
       {/* Orders Table with Batch Checkbox */}
+      {loadError && <p role="alert" className="text-sm text-rose-700">{loadError}</p>}
+      {!isLoadingData && !loadError && !shippersList.length && (
+        <p role="status" className="text-sm text-slate-600">Chưa có shipper đang hoạt động tại bưu cục này.</p>
+      )}
       <Table>
         <TableHeader>
           <TableRow>
@@ -298,7 +293,7 @@ export default function DispatchOrdersPage() {
           ) : (
             <TableRow>
               <TableCell colSpan={7} className="text-center py-12 text-slate-400">
-                Không có đơn hàng nào đang lưu kho (AT_HUB) chờ gán tuyến.
+                {loadError ? 'Chưa tải được danh sách bàn giao.' : 'Không có đơn hàng nào đang lưu kho chờ gán tuyến.'}
               </TableCell>
             </TableRow>
           )}
