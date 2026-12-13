@@ -310,13 +310,14 @@ export class InMemoryOrderRepository implements IOrderRepository {
     return count;
   }
 
-  async findUnsettledCodOrdersByShipper(shipperId: string | number): Promise<Order[]> {
+  async findUnsettledCodOrdersByShipper(shipperId: string | number, hubId: string, skip: number, take: number): Promise<Order[]> {
     return Array.from(this.orders.values()).filter(
       (o) =>
+        String(o.getCurrentHubId()) === hubId &&
         String(o.getAssignedShipperId()) === String(shipperId) &&
         o.getCurrentStatus() === ORDER_STATUS.DELIVERED &&
         o.requiresCOD()
-    );
+    ).slice(skip, skip + take);
   }
 
   async search(criteria: OrderSearchCriteria): Promise<{ orders: Order[]; total: number }> {

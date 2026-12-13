@@ -7,6 +7,7 @@
 import { PrismaClient, type Prisma, type Order as PrismaOrder } from '@prisma/client';
 import {
   type IOrderRepository,
+  COD_SETTLEMENT_STATUS,
   type OrderSearchCriteria,
   type ShipperPerformanceStat,
   Order,
@@ -276,22 +277,26 @@ export class PrismaOrderRepository implements IOrderRepository {
    * @returns {Promise<Order[]>}
    */
   public async findUnsettledCodOrdersByShipper(
-    shipperId: string | number
+    shipperId: string | number, hubId: string, skip: number, take: number
   ): Promise<Order[]> {
     const bigShipperId = toBigInt(shipperId);
-    if (!bigShipperId) return [];
+    const currentHubId = toBigInt(hubId);
+    if (!bigShipperId || !currentHubId) return [];
 
     const rawOrders = await this.prisma.order.findMany({
+      skip,
+      take,
       where: {
+        currentHubId,
         assignedShipperId: bigShipperId,
         currentStatus: ORDER_STATUS.DELIVERED,
         paymentStatus: PAYMENT_STATUS.PAID,
         codAmount: { gt: 0 },
         codSettlementDetails: {
-          none: {},
+          none: { settlement: { status: { not: COD_SETTLEMENT_STATUS.REJECTED } } },
         },
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     });
 
     return rawOrders.map(OrderMapper.toDomain);

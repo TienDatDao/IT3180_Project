@@ -319,6 +319,8 @@ describe('Infrastructure Layer: Prisma Repositories Integration Test Suite', () 
 
       // Tạo 1 order test và đưa vào 1 settlement
       const orderTest = new Order({
+        assignedShipperId: shipper01Id,
+        paymentStatus: PAYMENT_STATUS.PAID,
         trackingCode: new TrackingCode(`TRK-COD-${Date.now().toString().slice(-6)}`),
         currentHubId: hubHanoiId,
         senderName: 'COD Sender',
@@ -336,6 +338,11 @@ describe('Infrastructure Layer: Prisma Repositories Integration Test Suite', () 
 
       const savedOrder = await orderRepo.save(orderTest);
       const testOrderId = savedOrder.getId()!;
+      const isListed = async (): Promise<boolean> => {
+        const orders = await orderRepo.findUnsettledCodOrdersByShipper(shipper01Id, String(hubHanoiId), 0, 100);
+        return orders.some((order: Order): boolean => String(order.getId()) === String(testOrderId));
+      };
+      assert.equal(await isListed(), true);
 
       const code = `COD-CHK-${Date.now().toString().slice(-6)}`;
       const settlement = new CODSettlement({
@@ -359,6 +366,7 @@ describe('Infrastructure Layer: Prisma Repositories Integration Test Suite', () 
       const lockedIds = await codRepo.hasOrdersInActiveSettlement([testOrderId, 999999]);
       assert.equal(lockedIds.includes(String(testOrderId)), true);
       assert.equal(lockedIds.includes('999999'), false);
+      assert.equal(await isListed(), false);
     });
   });
 
