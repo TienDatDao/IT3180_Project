@@ -25,7 +25,7 @@ import {
   Ban,
   Loader2,
 } from 'lucide-react';
-import type { OrderDetailDTO, OrderDetailWithLogsDTO } from '../../../application/dtos/order.dto';
+import type { OrderListItemDTO, OrderDetailWithLogsDTO } from '../../../application/dtos/order.dto';
 import { ORDER_STATUS, type OrderStatus } from '../../../domain/constants/order-status.constant';
 import { getOrderDetailAction, cancelOrderAction } from '../../actions/order.actions';
 import { isSuccess, isFailure } from '../../../application/interfaces';
@@ -33,7 +33,7 @@ import { OrderStatusBadge } from '../ui/badge';
 import { cn } from '../ui/utils';
 
 export interface KiotOrdersTableProps {
-  orders: OrderDetailDTO[];
+  orders: OrderListItemDTO[];
   userRole?: string;
 }
 
@@ -43,7 +43,7 @@ export interface KiotOrdersTableProps {
  * @returns {React.ReactElement}
  */
 export const KiotOrdersTable: React.FC<KiotOrdersTableProps> = ({ orders: initialOrders, userRole }) => {
-  const [orders, setOrders] = useState<OrderDetailDTO[]>(initialOrders);
+  const [orders, setOrders] = useState<OrderListItemDTO[]>(initialOrders);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [detailsCache, setDetailsCache] = useState<Record<string, OrderDetailWithLogsDTO>>({});
   const [loadingDetails, setLoadingDetails] = useState<boolean>(false);
@@ -59,9 +59,11 @@ export const KiotOrdersTable: React.FC<KiotOrdersTableProps> = ({ orders: initia
 
   /**
    * Bật/tắt mở rộng dòng chi tiết đơn hàng (Row Expansion)
-   * @param {OrderDetailDTO} order
+   * @param order Dữ liệu tóm tắt của dòng được mở.
+   * @returns Hoàn tất đồng bộ dữ liệu chi tiết.
+   * @throws Không ném lỗi từ thao tác mở dòng.
    */
-  const handleToggleRow = async (order: OrderDetailDTO): Promise<void> => {
+  const handleToggleRow = async (order: OrderListItemDTO): Promise<void> => {
     if (expandedId === order.id) {
       setExpandedId(null);
       return;
@@ -156,6 +158,8 @@ export const KiotOrdersTable: React.FC<KiotOrdersTableProps> = ({ orders: initia
             orders.map((order, idx) => {
               const isExpanded = expandedId === order.id;
               const detailData = detailsCache[order.id];
+              const destination: string = detailData?.order.receiverAddress
+                ?? [order.receiverDistrict, order.receiverProvince].filter(Boolean).join(', ');
               const canCancel =
                 order.currentStatus === ORDER_STATUS.CREATED || order.currentStatus === ORDER_STATUS.AT_HUB;
 
@@ -187,8 +191,8 @@ export const KiotOrdersTable: React.FC<KiotOrdersTableProps> = ({ orders: initia
                     {/* Người Nhận & Địa chỉ */}
                     <td className="py-2 px-3 max-w-[240px]">
                       <p className="font-semibold text-slate-900 truncate">{order.receiverName}</p>
-                      <p className="text-[11px] text-slate-500 truncate" title={order.receiverAddress}>
-                        {order.receiverAddress}
+                      <p className="text-[11px] text-slate-500 truncate" title={destination}>
+                        {destination}
                       </p>
                     </td>
 
