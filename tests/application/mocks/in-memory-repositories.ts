@@ -330,8 +330,9 @@ export class InMemoryOrderRepository implements IOrderRepository {
     ).slice(skip, skip + take);
   }
 
-  async search(criteria: OrderSearchCriteria): Promise<{ orders: Order[]; total: number }> {
+  async search(criteria: OrderSearchCriteria): Promise<{ orders: Order[]; total: number; totalCodAmount: number }> {
     let list = Array.from(this.orders.values());
+    if (criteria.hasCod !== undefined) list = list.filter((order: Order): boolean => order.requiresCOD() === criteria.hasCod);
 
     if (criteria.trackingCode) {
       list = list.filter((o) => o.getTrackingCode().getValue().includes(criteria.trackingCode!));
@@ -359,7 +360,8 @@ export class InMemoryOrderRepository implements IOrderRepository {
     const start = (page - 1) * limit;
     const paginated = list.slice(start, start + limit);
 
-    return { orders: paginated, total };
+    const totalCodAmount = list.reduce((sum: number, order: Order): number => sum + order.getCodAmount().getAmountAsNumber(), 0);
+    return { orders: paginated, total, totalCodAmount };
   }
 
   async countByStatus(hubId?: string | number): Promise<Record<OrderStatus, number>> {

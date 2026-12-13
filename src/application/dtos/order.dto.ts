@@ -120,6 +120,7 @@ export interface OrderDetailDTO {
 // =============================================================================
 
 export const GetOrderListQuerySchema = PaginationQuerySchema.extend({
+  hasCod: z.boolean().optional(),
   trackingCode: z.string().trim().optional(),
   senderPhone: z.string().trim().optional(),
   receiverPhone: z.string().trim().optional(),
@@ -153,7 +154,7 @@ export interface OrderListItemDTO {
   createdAt: Date;
 }
 
-export type OrderListOutputDTO = PaginatedResultDTO<OrderListItemDTO>;
+export type OrderListOutputDTO = PaginatedResultDTO<OrderListItemDTO> & { totalCodAmount: number };
 
 // =============================================================================
 // UC11: XEM CHI TIẾT ĐƠN HÀNG & LỊCH SỬ KIỂM VẾT

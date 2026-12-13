@@ -51,6 +51,7 @@ Kiểm tra bổ sung UC10–UC11 bằng `tsc --noEmit` với strict mode để p
 | `F03` | `UC09` | `US-03.01` | `BR-03.01.03` | `AC-03.01.02` | `TC-03.01.02` | `tests/application/dtos_validation.test.ts` | [`F03`](./F03-order-management.md) |
 | `F03` | `UC09` | `US-03.01` | `BR-03.01.01` | `AC-03.01.03` | `TC-03.01.03` | `tests/application/order_use_cases.test.ts` | [`F03`](./F03-order-management.md) |
 | `F03` | `UC10`–`UC11` | `US-03.02` | `BR-03.02.01` | `AC-03.02.01` | `TC-03.02.01` | `tests/application/order_use_cases.test.ts`, `tests/infrastructure/repositories.test.ts` | [`F03`](./F03-order-management.md) |
+| `F03` | `UC10` | `US-03.02` | `BR-03.02.03` | `AC-03.02.03` | `TC-03.02.03` | `tests/application/order_use_cases.test.ts` | [F03](./F03-order-management.md) |
 | `F03` | `UC10`–`UC11` | `US-03.02` | `BR-03.02.01` | `AC-03.02.02` | `TC-03.02.02` | `tests/application/order_use_cases.test.ts` | [`F03`](./F03-order-management.md) |
 | `F03` | `UC12` | `US-03.03` | `BR-03.03.01` | `AC-03.03.01` | `TC-03.03.01` | `tests/application/order_use_cases.test.ts` | [`F03`](./F03-order-management.md) |
 | `F03` | `UC12` | `US-03.03` | `BR-03.03.02` | `AC-03.03.02` | `TC-03.03.02` | `tests/application/order_use_cases.test.ts` | [`F03`](./F03-order-management.md) |

@@ -10,6 +10,7 @@ import type { OrderStatus } from '../../constants/order-status.constant';
 import type { OrderSummary } from '../../value-objects/order-summary.vo';
 
 export interface OrderSearchCriteria {
+  hasCod?: boolean;
   trackingCode?: string;
   senderPhone?: string;
   receiverPhone?: string;
@@ -101,7 +102,7 @@ export interface IOrderRepository {
   /**
    * Tìm kiếm đơn hàng phân trang theo nhiều tiêu chí lọc (UC10).
    */
-  search(criteria: OrderSearchCriteria): Promise<{ orders: Order[]; total: number }>;
+  search(criteria: OrderSearchCriteria): Promise<{ orders: Order[]; total: number; totalCodAmount: number }>;
 
   /**
    * Thống kê số lượng đơn hàng theo từng trạng thái (UC21).

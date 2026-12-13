@@ -158,6 +158,27 @@ describe('Application Layer: Order & Tracking Use Cases (UC09 - UC14, UC23)', ()
       assert.equal(other.data.items.length, 0);
     });
 
+    it('TC-03.02.03 · lọc trước khi phân trang và tính tổng toàn bộ COD', async (): Promise<void> => {
+      const create = new CreateOrderUseCase(orderRepo, hubRepo);
+      for (const codAmount of [0, 100000, 200000]) {
+        const saved = await create.execute({
+          senderName: 'Shop A', senderPhone: '0912345678', senderAddress: '12 Cau Giay',
+          receiverName: 'Khách B', receiverPhone: '0987654321', receiverAddress: '14 Cau Giay',
+          receiverProvince: 'Hà Nội', receiverDistrict: 'Cầu Giấy', paymentBy: PAYMENT_BY.SENDER,
+          lengthCm: 10, widthCm: 10, heightCm: 10, weightGram: 500, codAmount,
+        }, mockStaffContext);
+        assert.ok(saved.success);
+      }
+      const list = new GetOrderListUseCase(orderRepo, hubRepo, userRepo);
+      const paid = await list.execute({ page: 1, limit: 1, hasCod: true }, mockStaffContext);
+      const free = await list.execute({ page: 1, limit: 1, hasCod: false }, mockStaffContext);
+      assert.ok(paid.success && free.success);
+      assert.equal(paid.data.total, 2);
+      assert.equal(paid.data.items.length, 1);
+      assert.equal(paid.data.totalCodAmount, 300000);
+      assert.equal(free.data.total, 1);
+      assert.equal(free.data.totalCodAmount, 0);
+    });
     it('searches and filters orders with pagination', async () => {
       const createOrder = new CreateOrderUseCase(orderRepo, hubRepo);
       await createOrder.execute(
