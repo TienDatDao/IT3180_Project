@@ -38,6 +38,9 @@ export const DELIVERY_CONSTRAINTS = {
   /** Số lượng đơn hàng tối đa trong 1 lần import Excel hàng loạt (chống OOM DoS) */
   MAX_IMPORT_BATCH_SIZE: 200,
 
+  /** Giới hạn tệp Excel hoặc CSV được đọc trong trình duyệt. */
+  MAX_ORDER_FILE_BYTES: 2 * 1024 * 1024,
+
   /** Số lượng đơn hàng tối đa trong 1 lần gán cho Shipper */
   MAX_ASSIGN_BATCH_SIZE: 100,
 
