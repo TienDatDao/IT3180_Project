@@ -16,6 +16,7 @@ import type { ReviewCODSettlementInputDTO } from '../../../../application/dtos/c
 interface SettlementItem {
   id: string;
   settlementCode: string;
+  hubName: string;
   shipperName: string;
   totalOrdersCount: number;
   totalCodAmount: number;
@@ -42,6 +43,7 @@ export default function HubCODSettlementsPage() {
           res.data.map((item) => ({
             id: item.id,
             settlementCode: item.settlementCode,
+            hubName: item.hubName ?? `Bưu cục #${item.hubId}`,
             shipperName: item.shipperName || `Shipper #${item.shipperId}`,
             totalOrdersCount: item.totalOrdersCount,
             totalCodAmount: item.totalCodAmount,
@@ -50,9 +52,11 @@ export default function HubCODSettlementsPage() {
             notes: item.notes || undefined,
           }))
         );
+      } else if (res.success === false) {
+        setNotification({ type: 'error', message: res.error });
       }
     } catch {
-      // Ignore
+      setNotification({ type: 'error', message: 'Không thể tải danh sách đối soát.' });
     } finally {
       setIsLoading(false);
     }
@@ -172,13 +176,16 @@ export default function HubCODSettlementsPage() {
           ) : settlements.length === 0 ? (
             <TableRow>
               <TableCell colSpan={7} className="text-center py-8 text-xs text-slate-400">
-                Chưa có phiên nộp tiền COD nào tại trạm
+                Chưa có phiên nộp tiền COD nào trong phạm vi đang xem.
               </TableCell>
             </TableRow>
           ) : (
             settlements.map((item) => (
               <TableRow key={item.id}>
-                <TableCell className="font-mono font-bold text-primary">{item.settlementCode}</TableCell>
+                <TableCell>
+                  <p className="font-mono font-bold text-primary">{item.settlementCode}</p>
+                  <p className="text-xs text-slate-600">{item.hubName}</p>
+                </TableCell>
                 <TableCell>
                   <p className="font-semibold text-slate-900 text-xs">{item.shipperName}</p>
                   {item.notes && <p className="text-[11px] text-slate-400 italic">{item.notes}</p>}

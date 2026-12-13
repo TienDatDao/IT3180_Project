@@ -7,7 +7,7 @@
  * @module presentation/actions/cod.actions
  */
 
-import { USER_ROLE } from '../../domain';
+import { USER_ROLE, type CODSettlement, type Hub } from '../../domain';
 import {
   GetHubStatisticsQuerySchema,
   CreateCODSettlementInputSchema,
@@ -21,7 +21,7 @@ import {
 import type { Result } from '../../application/interfaces';
 import { failure, isFailure, success } from '../../application/interfaces';
 import { appContainer } from '../../infrastructure/di';
-import { requireAuth, getEffectiveHubId, resolveRequiredHubId } from './session.helper';
+import { requireAuth, getEffectiveHubId } from './session.helper';
 import { parseActionInput } from './form-parser.helper';
 import { formatZodFailure, safeRevalidatePath } from './action-utils.helper';
 
@@ -158,16 +158,19 @@ export async function getCODSettlementsListAction(
       return failure(sessionRes.error);
     }
 
-    const targetHubId = await resolveRequiredHubId(sessionRes.data, hubId);
-    if (!targetHubId) {
-      return success([]);
-    }
+    const scope = await getEffectiveHubId(sessionRes.data);
+    const admin = sessionRes.data.role === USER_ROLE.ADMIN;
+    if (!admin && !scope) return failure('Tài khoản chưa được gán bưu cục.');
+    const targetHubId = scope ?? (hubId?.trim() || null);
     const settlements = await appContainer.codSettlementRepository.findByHub(targetHubId);
-
-    const items: CODSettlementDTO[] = settlements.map((s) => ({
+    const hubIds = [...new Set(settlements.map((s: CODSettlement): string => String(s.getHubId())))];
+    const hubs = hubIds.length ? await appContainer.hubRepository.findByIds(hubIds) : [];
+    const hubNames = new Map(hubs.map((h: Hub): [string, string] => [String(h.getId()), h.getName()]));
+    const items: CODSettlementDTO[] = settlements.map((s: CODSettlement): CODSettlementDTO => ({
       id: String(s.getId() ?? ''),
       settlementCode: s.getSettlementCode(),
       hubId: String(s.getHubId()),
+      hubName: hubNames.get(String(s.getHubId())),
       shipperId: String(s.getShipperId()),
       managerId: s.getManagerId() ? String(s.getManagerId()) : null,
       totalCodAmount: s.getTotalCodAmount().getAmount(),

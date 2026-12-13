@@ -124,14 +124,14 @@ export const KiotHeader: React.FC<KiotHeaderProps> = ({ user, availableHubs, act
 
           {/* Hub Selector (Admin có thể chuyển trạm; Nhân sự trạm xem cố định) */}
           {user?.role === USER_ROLE.ADMIN && availableHubs ? (
-            <div className="hidden lg:flex items-center gap-1.5 rounded bg-blue-700/70 px-2 py-1 text-xs border border-blue-400/50">
+            <div className="flex items-center gap-1.5 rounded bg-blue-700/70 px-2 py-1 text-xs border border-blue-400/50">
               <Building2 className="h-3.5 w-3.5 text-blue-200 shrink-0" />
               <select
                 aria-label="Chọn bưu cục thao tác"
                 value={activeHubId ?? ''}
                 disabled={isSwitchingHub}
                 onChange={(e) => handleSwitchHub(e.target.value)}
-                className="bg-transparent text-white font-medium text-xs focus:outline-none cursor-pointer max-w-[190px]"
+                className="bg-transparent text-white font-medium text-xs focus:outline-none cursor-pointer max-w-[92px] xl:max-w-[190px]"
               >
                 <option value="" className="text-slate-900 bg-white">
                   Toàn quốc (Tất cả bưu cục)

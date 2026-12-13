@@ -34,6 +34,8 @@ import {
   markFailedAttemptAction,
   processReturnOrderAction,
   getHubStatisticsAction,
+  getCODSettlementsListAction,
+  switchAdminActiveHubAction,
   createCODSettlementAction,
   reviewCODSettlementAction,
   trackOrderPublicAction,
@@ -53,6 +55,7 @@ import {
 } from '../application/mocks/in-memory-repositories';
 import { User } from '../../src/domain/entities/user.entity';
 import { Hub } from '../../src/domain/entities/hub.entity';
+import { CODSettlement, Money } from '../../src/domain';
 import { DeliveryZone } from '../../src/domain/entities/delivery-zone.entity';
 import { PhoneNumber } from '../../src/domain/value-objects/phone-number.vo';
 import { USER_ROLE } from '../../src/domain/constants/roles.constant';
@@ -170,6 +173,38 @@ describe('Presentation Layer: Server Actions Test Suite (UC01 - UC23)', () => {
   // SUITE 1: HELPER TESTS (FORM PARSER & SESSION COOKIE)
   // ===========================================================================
   describe('Presentation Helpers: Form Parser & Session', () => {
+    it('[TC-07.01.03] national view sees all COD sessions and never guesses a warehouse', async (): Promise<void> => {
+      const admin = appContainer.authTokenService.generateToken({
+        userId: 'admin-01', username: 'admin', role: USER_ROLE.ADMIN, hubId: null,
+      });
+      __setMockCookie(AUTH_COOKIE_NAME, admin);
+      for (const hubId of ['hub-01', 'hub-02']) {
+        await codRepo.save(new CODSettlement({
+          settlementCode: hubId, hubId, shipperId: 'ship-01',
+          totalCodAmount: Money.fromNumber(100), totalOrdersCount: 1,
+        }));
+      }
+      const all = await getCODSettlementsListAction();
+      assert.ok(all.success);
+      assert.equal(all.data.length, 2);
+      const inbound = await checkInHubAction({ trackingCode: 'TRK-000001', hubId: '' });
+      assert.ok(!inbound.success);
+      assert.match(inbound.error, /chọn đúng bưu cục/);
+      assert.equal((await switchAdminActiveHubAction('hub-01')).success, true);
+      const local = await getCODSettlementsListAction();
+      assert.ok(local.success);
+      assert.equal(local.data.length, 1);
+      assert.equal(local.data[0].hubName, 'Trạm Cầu Giấy');
+      assert.equal((await switchAdminActiveHubAction(null)).success, true);
+      __setMockCookie(AUTH_COOKIE_NAME, appContainer.authTokenService.generateToken({
+        userId: 'mgr-01', username: 'manager_cg', role: USER_ROLE.HUB_MANAGER, hubId: 'hub-01',
+      }));
+      const scoped = await getCODSettlementsListAction('hub-02');
+      assert.ok(scoped.success);
+      assert.equal(scoped.data.length, 1);
+      assert.equal(scoped.data[0].hubId, 'hub-01');
+    });
+
     it('parseActionInput: passes plain objects and parses FormData', () => {
       const plain = { name: 'Test', count: 123 };
       assert.deepEqual(parseActionInput(plain), plain);

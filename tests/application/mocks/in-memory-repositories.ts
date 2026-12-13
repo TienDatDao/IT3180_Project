@@ -565,9 +565,9 @@ export class InMemoryCODSettlementRepository implements ICODSettlementRepository
     });
   }
 
-  async findByHub(hubId: string | number, status?: CODSettlementStatus): Promise<CODSettlement[]> {
-    return Array.from(this.settlements.values()).filter((s) => {
-      if (String(s.getHubId()) !== String(hubId)) return false;
+  async findByHub(hubId: string | number | null, status?: CODSettlementStatus): Promise<CODSettlement[]> {
+    return Array.from(this.settlements.values()).filter((s: CODSettlement): boolean => {
+      if (hubId !== null && String(s.getHubId()) !== String(hubId)) return false;
       if (status && s.getStatus() !== status) return false;
       return true;
     });

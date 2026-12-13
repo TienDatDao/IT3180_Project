@@ -256,6 +256,7 @@ export async function switchAdminActiveHubAction(
       if (!hub) {
         return failure('Bưu cục được chọn không tồn tại trên hệ thống');
       }
+      if (!hub.isActive()) return failure('Bưu cục đã tạm ngừng hoạt động.');
     }
 
     await setAdminActiveHubCookie(normalized);

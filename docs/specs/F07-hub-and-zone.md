@@ -22,6 +22,7 @@
 - **BR-07.01.02 (Cô lập trạm với nhân sự thường):** Cookie `admin_active_hub` chỉ có hiệu lực với vai trò `ADMIN`; `HUB_MANAGER`, `HUB_STAFF`, `SHIPPER` luôn bị khóa cứng về `session.hubId`.
 
 #### Acceptance Criteria (`US-07.01`)
+- **AC-07.01.03** Ở chế độ toàn quốc, Admin xem được phiên COD của mọi trạm và phải chọn một bưu cục hoạt động để thao tác kho. Quản lý chỉ xem các phiên thuộc bưu cục của mình.
 - **AC-07.01.01:** *Given* `ADMIN` đã đăng nhập, *When* truy vấn danh sách bưu cục hoặc lọc theo `status`/`search`, *Then* hệ thống trả về danh sách `HubItemDTO` đúng tiêu chí.
 - **AC-07.01.02:** *Given* `ADMIN` chọn 1 bưu cục trên Header Switcher, *When* chuyển qua các màn hình Dashboard, Đơn hàng, Kho, Nhân sự, Sổ quỹ COD, *Then* dữ liệu hiển thị theo đúng bưu cục vừa chọn.
 
@@ -30,6 +31,7 @@
 | :--- | :--- | :--- | :--- |
 | **TC-07.01.01** | `AC-07.01.01`, `BR-07.01.01` | Trả về danh sách bưu cục có lọc theo `status` và từ khóa `search` | `tests/application/hub_use_cases.test.ts` |
 | **TC-07.01.02** | `AC-07.01.02`, `BR-07.01.02` | Chặn người dùng chưa đăng nhập hoặc non-Admin khi gọi quản trị bưu cục | `tests/application/hub_use_cases.test.ts` |
+| **TC-07.01.03** | `AC-07.01.03`, `BR-07.01.01`, `BR-07.01.02` | Kiểm tra chuyển trạm, phạm vi COD và từ chối nhập kho khi chưa chọn trạm | `tests/presentation/actions.test.ts` |
 
 ---
 

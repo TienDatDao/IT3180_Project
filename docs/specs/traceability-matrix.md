@@ -89,6 +89,7 @@ Kiểm tra bổ sung UC10–UC11 bằng `tsc --noEmit` với strict mode để p
 | `F06` | `UC23` | `US-06.01` | `BR-06.01.01` | `AC-06.01.02` | `TC-06.01.03` | `tests/application/dtos_validation.test.ts` | [`F06`](./F06-public-tracking.md) |
 | `F07` | `UC24` | `US-07.01` | `BR-07.01.01` | `AC-07.01.01` | `TC-07.01.01` | `tests/application/hub_use_cases.test.ts` | [`F07`](./F07-hub-and-zone.md) |
 | `F07` | `UC24` | `US-07.01` | `BR-07.01.02` | `AC-07.01.02` | `TC-07.01.02` | `tests/application/hub_use_cases.test.ts` | [`F07`](./F07-hub-and-zone.md) |
+| `F07` | `UC24` | `US-07.01` | `BR-07.01.01`, `BR-07.01.02` | `AC-07.01.03` | `TC-07.01.03` | `tests/presentation/actions.test.ts` | [`F07`](./F07-hub-and-zone.md) |
 | `F07` | `UC25` | `US-07.02` | `BR-07.02.02`, `BR-07.02.03` | `AC-07.02.01` | `TC-07.02.01` | `tests/application/hub_use_cases.test.ts` | [`F07`](./F07-hub-and-zone.md) |
 | `F07` | `UC25` | `US-07.02` | `BR-07.02.01`, `BR-07.02.02` | `AC-07.02.02` | `TC-07.02.02` | `tests/application/hub_use_cases.test.ts` | [`F07`](./F07-hub-and-zone.md) |
 | `F07` | `UC26` | `US-07.03` | `BR-07.03.01`, `BR-07.03.02` | `AC-07.03.01` | `TC-07.03.01` | `tests/application/hub_use_cases.test.ts` | [`F07`](./F07-hub-and-zone.md) |

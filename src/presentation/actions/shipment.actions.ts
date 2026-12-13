@@ -32,6 +32,7 @@ import { formatZodFailure, safeRevalidatePath } from './action-utils.helper';
 
 /** Các vai trò quản lý điều phối kho bưu cục */
 const HUB_OPERATOR_ROLES = [USER_ROLE.ADMIN, USER_ROLE.HUB_MANAGER, USER_ROLE.HUB_STAFF];
+const HUB_SELECTION_REQUIRED = 'Vui lòng chọn đúng bưu cục đang hoạt động trước khi thao tác kho.';
 
 /** Các vai trò có thể thao tác phát hàng ngoài hiện trường */
 const DELIVERY_EXECUTION_ROLES = [USER_ROLE.SHIPPER, USER_ROLE.ADMIN];
@@ -61,12 +62,11 @@ export async function checkInHubAction(
     }
 
     const rawData = parseActionInput(input);
-    if (!rawData.hubId) {
-      const resolvedHubId = await resolveRequiredHubId(sessionRes.data);
-      if (resolvedHubId) {
-        rawData.hubId = resolvedHubId;
-      }
-    }
+    const selectedHub = await resolveRequiredHubId(
+      sessionRes.data, typeof rawData.hubId === 'string' ? rawData.hubId : null
+    );
+    if (!selectedHub) return failure(HUB_SELECTION_REQUIRED);
+    rawData.hubId = selectedHub;
     const parsed = CheckInHubInputSchema.safeParse(rawData);
     if (!parsed.success) {
       return formatZodFailure(parsed.error);
@@ -106,12 +106,11 @@ export async function assignOrdersToShipperAction(
     }
 
     const rawData = parseActionInput(input);
-    if (!rawData.hubId) {
-      const resolvedHubId = await resolveRequiredHubId(sessionRes.data);
-      if (resolvedHubId) {
-        rawData.hubId = resolvedHubId;
-      }
-    }
+    const selectedHub = await resolveRequiredHubId(
+      sessionRes.data, typeof rawData.hubId === 'string' ? rawData.hubId : null
+    );
+    if (!selectedHub) return failure(HUB_SELECTION_REQUIRED);
+    rawData.hubId = selectedHub;
     const parsed = AssignOrdersToShipperInputSchema.safeParse(rawData);
     if (!parsed.success) {
       return formatZodFailure(parsed.error);
@@ -246,12 +245,11 @@ export async function processReturnOrderAction(
     }
 
     const rawData = parseActionInput(input);
-    if (!rawData.hubId) {
-      const resolvedHubId = await resolveRequiredHubId(sessionRes.data);
-      if (resolvedHubId) {
-        rawData.hubId = resolvedHubId;
-      }
-    }
+    const selectedHub = await resolveRequiredHubId(
+      sessionRes.data, typeof rawData.hubId === 'string' ? rawData.hubId : null
+    );
+    if (!selectedHub) return failure(HUB_SELECTION_REQUIRED);
+    rawData.hubId = selectedHub;
     const parsed = ProcessReturnOrderInputSchema.safeParse(rawData);
     if (!parsed.success) {
       return formatZodFailure(parsed.error);
