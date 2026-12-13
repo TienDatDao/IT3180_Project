@@ -5,3 +5,5 @@
 Khi triển khai cần đồng bộ schema để bổ sung bảng `delivery_proofs` và chạy `npm run db:generate`. Ảnh dùng thêm dung lượng PostgreSQL. Giới hạn tệp đầu vào 5 MiB, cạnh dài tối đa 1920 px sau xử lý.
 
 TC-04.03.05 kiểm tra thiếu tệp, tệp hỏng, chuyển đổi PNG sang JPEG, quyền xem ảnh và từ chối phiên chưa đăng nhập. Cần xác minh camera trên thiết bị thật khi nghiệm thu.
+
+Khi kiểm thử bản standalone trên Windows, Next.js đã bỏ sót hai DLL của libvips. Cấu hình mới đưa các thư viện cần thiết của nền tảng vào gói máy chủ. Chỉ tải Sharp khi xử lý tệp để màn điều phối không cần nạp bộ xử lý ảnh. Sau khi build, hãy chạy máy chủ standalone và thử gửi ảnh từ màn giao hàng.

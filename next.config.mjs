@@ -36,6 +36,10 @@ const nextConfig = {
   // File POD tối đa 5 MiB và phần đóng gói multipart.
   experimental: { serverActions: { bodySizeLimit: '6mb' } },
   output: 'standalone',
+  // Các tệp libvips nạp lúc chạy không phải lúc nào cũng được Next truy vết.
+  outputFileTracingIncludes: {
+    '/*': ['node_modules/@img/sharp-*/lib/**/*'],
+  },
   reactStrictMode: true,
   poweredByHeader: false,
   async headers() {
