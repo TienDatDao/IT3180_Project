@@ -34,6 +34,7 @@ export class GetOrderListUseCase
    * @param query Tiêu chí lọc và phân trang
    * @param securityContext Ngữ cảnh người dùng
    * @returns {Promise<Result<OrderListOutputDTO, string>>}
+   * @throws Không ném lỗi ra ngoài, truy vấn thất bại trả về Result.
    */
   public async execute(
     query: GetOrderListQueryDTO,
@@ -119,6 +120,8 @@ export class GetOrderListUseCase
           senderName: o.getSenderName(),
           receiverName: o.getReceiverName(),
           receiverPhone: o.getReceiverPhone().toStandardString(),
+          receiverAddress: o.getReceiverAddress().getFullAddress(),
+          notes: o.getNotes(),
           receiverProvince: o.getReceiverAddress().getProvince(),
           receiverDistrict: o.getReceiverAddress().getDistrict(),
           weightGram: o.getDimensions().getWeightGram(),

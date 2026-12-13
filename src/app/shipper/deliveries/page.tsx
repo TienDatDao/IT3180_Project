@@ -24,6 +24,7 @@ import {
 import { getOrderListAction } from '../../../presentation/actions/order.actions';
 import { ORDER_STATUS } from '../../../domain/constants/order-status.constant';
 import type { MarkDeliveredInputDTO, MarkFailedAttemptInputDTO } from '../../../application/dtos/shipment.dto';
+import type { OrderListItemDTO } from '../../../application/dtos/order.dto';
 
 interface DeliveryOrderItem {
   id: string;
@@ -46,21 +47,21 @@ export default function ShipperDeliveriesPage() {
 
   const { playSuccess, playError } = useAudioFeedback();
 
-  const loadDeliveries = async () => {
+  const loadDeliveries = async (): Promise<void> => {
     setIsLoading(true);
     try {
       const res = await getOrderListAction({ page: 1, limit: 50, status: ORDER_STATUS.OUT_FOR_DELIVERY });
       if (res.success) {
         setDeliveries(
-          res.data.items.map((ord) => ({
+          res.data.items.map((ord: OrderListItemDTO): DeliveryOrderItem => ({
             id: ord.id,
             trackingCode: ord.trackingCode,
             receiverName: ord.receiverName,
             receiverPhone: ord.receiverPhone,
-            receiverAddress: `${ord.receiverDistrict}, ${ord.receiverProvince}`,
+            receiverAddress: ord.receiverAddress,
             codAmount: ord.codAmount,
             deliveryAttempts: ord.deliveryAttempts ?? 0,
-            notes: undefined,
+            notes: ord.notes ?? undefined,
           }))
         );
       }
@@ -231,7 +232,7 @@ export default function ShipperDeliveriesPage() {
 
                   <div className="flex items-start gap-1.5 text-slate-600">
                     <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                    <span>{delivery.receiverAddress}</span>
+                    <span className="min-w-0 break-words">{delivery.receiverAddress}</span>
                   </div>
 
                   {delivery.notes && (
