@@ -276,10 +276,12 @@ export class InMemoryOrderRepository implements IOrderRepository {
     return savedOrder;
   }
 
-  async createBatch(orders: Order[]): Promise<Order[]> {
+  async createBatch(orders: Order[], actorId: string): Promise<Order[]> {
     const result: Order[] = [];
     for (const o of orders) {
-      result.push(await this.save(o));
+      result.push(await this.saveWithAuditLog(o, new OrderStatusLog({
+        orderId: o.getId() ?? 0, actorId, hubId: o.getCurrentHubId(), newStatus: o.getCurrentStatus(),
+      })));
     }
     return result;
   }

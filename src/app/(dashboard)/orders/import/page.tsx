@@ -157,7 +157,7 @@ export default function ImportOrdersKiotPage() {
                       <td className="py-1.5 px-3 font-mono font-bold text-[#0066CC]">{code}</td>
                       <td className="py-1.5 px-3 text-center">
                         <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800">
-                          CREATED
+                          {importResult.initialStatuses[idx]}
                         </span>
                       </td>
                     </tr>

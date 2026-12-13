@@ -67,9 +67,13 @@ export interface IOrderRepository {
   saveWithAuditLog(order: Order, log: OrderStatusLog): Promise<Order>;
 
   /**
-   * Lưu hàng loạt đơn hàng mới (UC14 - Import Excel).
+   * Lưu đơn và lịch sử nhập trong cùng giao dịch (UC14).
+   * @param orders Đơn đã kiểm tra.
+   * @param actorId ID người nhập từ phiên đăng nhập.
+   * @returns Danh sách đơn vừa lưu.
+   * @throws Nếu không lưu được đơn hoặc lịch sử.
    */
-  createBatch(orders: Order[]): Promise<Order[]>;
+  createBatch(orders: Order[], actorId: string): Promise<Order[]>;
 
   /**
    * Gán hàng loạt đơn hàng cho một Shipper trong 1 transaction và tự động ghi log (UC16).

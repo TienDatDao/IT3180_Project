@@ -16,7 +16,7 @@ import { Address } from '../../../domain/value-objects/address.vo';
 import { Money } from '../../../domain/value-objects/money.vo';
 import { PackageDimensions } from '../../../domain/value-objects/package-dimensions.vo';
 import { type ImportOrdersInputDTO } from '../../dtos/order.dto';
-import { ORDER_STATUS } from '../../../domain/constants/order-status.constant';
+import { ORDER_STATUS, type OrderStatus } from '../../../domain/constants/order-status.constant';
 import { PAYMENT_STATUS } from '../../../domain/constants/payment.constant';
 import { USER_ROLE } from '../../../domain/constants/roles.constant';
 
@@ -25,6 +25,7 @@ export interface ImportOrdersResultDTO {
   successCount: number;
   failedCount: number;
   trackingCodes: string[];
+  initialStatuses: OrderStatus[];
   errors: { row: number; error: string }[];
 }
 
@@ -43,6 +44,7 @@ export class ImportOrdersUseCase
    * @param input DTO danh sách đơn import
    * @param securityContext Ngữ cảnh người dùng
    * @returns {Promise<Result<ImportOrdersResultDTO, string>>}
+   * @throws Không ném lỗi ra ngoài, lỗi được chuyển thành Result.
    */
   public async execute(
     input: ImportOrdersInputDTO,
@@ -92,11 +94,11 @@ export class ImportOrdersUseCase
             let exists = verifiedHubCache.get(hidStr);
             if (exists === undefined) {
               const hub = await this.hubRepository.findById(hubId);
-              exists = !!hub;
+              exists = hub?.isActive() ?? false;
               verifiedHubCache.set(hidStr, exists);
             }
             if (!exists) {
-              errors.push({ row, error: `Trạm tiếp nhận "${hubId}" không tồn tại` });
+              errors.push({ row, error: `Trạm tiếp nhận "${hubId}" không tồn tại hoặc đã ngừng hoạt động` });
               continue;
             }
           }
@@ -151,7 +153,7 @@ export class ImportOrdersUseCase
       }
 
       if (ordersToCreate.length > 0) {
-        await this.orderRepository.createBatch(ordersToCreate);
+        await this.orderRepository.createBatch(ordersToCreate, securityContext.userId);
       }
 
       const output: ImportOrdersResultDTO = {
@@ -159,6 +161,7 @@ export class ImportOrdersUseCase
         successCount: ordersToCreate.length,
         failedCount: errors.length,
         trackingCodes,
+        initialStatuses: ordersToCreate.map((order: Order): OrderStatus => order.getCurrentStatus()),
         errors,
       };
 

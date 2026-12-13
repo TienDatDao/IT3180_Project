@@ -119,10 +119,12 @@
 > **Để** rút ngắn thời gian tiếp nhận nhiều đơn hàng cùng lúc từ đối tác/khách sỉ.
 
 #### Business Rules (`US-03.05`)
+- **BR-03.05.03** Mỗi đơn nhập có một log trong cùng giao dịch, đúng người nhập đã xác thực, trạm và trạng thái thực. Trạm đã ngừng không được nhận đơn.
 - **BR-03.05.01 (Giới hạn batch chống OOM DoS):** Mỗi lần import chỉ xử lý tối đa `200` đơn (`MAX_IMPORT_BATCH_SIZE = 200`).
 - **BR-03.05.02 (Hub Isolation & Cô lập lỗi từng dòng):** Nhân sự trạm chỉ được import vào trạm trực thuộc; dòng lỗi validation sẽ được ghi nhận vào mảng `errors` theo số dòng mà không làm hỏng kết quả thống kê.
 
 #### Acceptance Criteria (`US-03.05`)
+- **AC-03.05.03** Đơn nhập vào trạm hoạt động hiển thị và ghi lịch sử `AT_HUB` cùng ID trạm. Đơn chưa có trạm ghi `CREATED`.
 - **AC-03.05.01:** *Given* danh sách `<= 200` đơn hợp lệ, *When* thực thi import, *Then* hệ thống tạo toàn bộ đơn hợp lệ, trả về `successCount` và danh sách `trackingCodes`.
 - **AC-03.05.02:** *Given* mảng vượt quá `200` đơn, *When* gửi DTO, *Then* Zod từ chối ngay để chống tấn công DoS.
 
@@ -130,4 +132,5 @@
 | TC ID | Liên kết AC / BR | Mô tả kịch bản kiểm thử | File Test |
 | :--- | :--- | :--- | :--- |
 | **TC-03.05.01** | `AC-03.05.01`, `BR-03.05.02` | Import lô đơn hàng thành công và sinh đủ mã vận đơn | `tests/application/order_use_cases.test.ts` |
+| **TC-03.05.03** | `AC-03.05.03`, `BR-03.05.03` | Kiểm tra người tạo, trạm và trạng thái khởi tạo của cả lô | `tests/application/order_use_cases.test.ts` |
 | **TC-03.05.02** | `AC-03.05.02`, `BR-03.05.01` | Chặn batch vượt quá giới hạn tối đa (`MAX_IMPORT_BATCH_SIZE`) | `tests/application/dtos_validation.test.ts` |

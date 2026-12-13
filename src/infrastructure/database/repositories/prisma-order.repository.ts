@@ -183,29 +183,29 @@ export class PrismaOrderRepository implements IOrderRepository {
   /**
    * Lưu hàng loạt đơn hàng mới (UC14 - Import Excel).
    * @param {Order[]} orders Danh sách các đơn hàng cần tạo
+   * @param actorId Người nhập đơn đã xác thực.
    * @returns {Promise<Order[]>}
+   * @throws Nếu ghi đơn hoặc lịch sử thất bại, giao dịch được hoàn tác.
    */
-  public async createBatch(orders: Order[]): Promise<Order[]> {
+  public async createBatch(orders: Order[], actorId: string): Promise<Order[]> {
     if (orders.length === 0) return [];
 
-    return await this.prisma.$transaction(async (tx) => {
+    return await this.prisma.$transaction(async (tx: Prisma.TransactionClient): Promise<Order[]> => {
       const results: Order[] = [];
-      // Lấy ID người dùng thực tế trong hệ thống để tránh lỗi vi phạm khóa ngoại (FK constraint)
-      const firstUser = await tx.user.findFirst({ select: { id: true } });
-      const defaultActorId = firstUser ? firstUser.id : BigInt(1);
+      const importerId: bigint = BigInt(actorId);
 
       for (const order of orders) {
         const savedRaw = await tx.order.create({
           data: OrderMapper.toPersistenceCreate(order),
         });
 
-        // Tạo bản ghi log đầu tiên CREATED
         await tx.orderStatusLog.create({
           data: {
             orderId: savedRaw.id,
-            actorId: savedRaw.assignedShipperId ?? defaultActorId,
-            newStatus: ORDER_STATUS.CREATED,
-            note: 'Tạo đơn mới từ Import Excel',
+            actorId: importerId,
+            hubId: savedRaw.currentHubId,
+            newStatus: savedRaw.currentStatus,
+            note: 'Nhập đơn hàng theo lô',
           },
         });
 
