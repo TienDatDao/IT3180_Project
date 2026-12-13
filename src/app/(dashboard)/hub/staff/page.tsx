@@ -29,7 +29,12 @@ import {
 import type { CreateStaffInputDTO, UpdateStaffInputDTO, StaffItemDTO } from '../../../../application/dtos/staff.dto';
 import type { HubItemDTO, DeliveryZoneItemDTO } from '../../../../application/dtos/hub.dto';
 
-export default function HubStaffManagementPage() {
+const STAFF_PAGE_SIZE: number = 50;
+
+export default function HubStaffManagementPage(): React.ReactElement {
+  const [page, setPage] = useState<number>(1);
+  const [pages, setPages] = useState<number>(1);
+  const [total, setTotal] = useState<number>(0);
   const [staffList, setStaffList] = useState<StaffItemDTO[]>([]);
   const [hubs, setHubs] = useState<HubItemDTO[]>([]);
   const [currentUserRole, setCurrentUserRole] = useState<UserRole | undefined>(undefined);
@@ -51,10 +56,10 @@ export default function HubStaffManagementPage() {
   const { playSuccess, playError } = useAudioFeedback();
 
   // Load staff list, current user context, and hubs from real DB
-  const loadStaffList = async () => {
+  const loadStaffList = async (requested: number = page): Promise<void> => {
     setIsLoadingList(true);
     const [res, userRes, hubsRes] = await Promise.all([
-      getStaffListAction({ page: 1, limit: 50 }),
+      getStaffListAction({ page: requested, limit: STAFF_PAGE_SIZE }),
       getCurrentUserAction(),
       getHubListAction({}),
     ]);
@@ -70,6 +75,9 @@ export default function HubStaffManagementPage() {
 
     if (isSuccess(res)) {
       setStaffList(res.data.items);
+      setPage(res.data.page);
+      setTotal(res.data.total);
+      setPages(res.data.totalPages);
       setIsForbidden(false);
     } else if (isFailure(res)) {
       if (res.error.includes('không có quyền')) {
@@ -314,6 +322,7 @@ export default function HubStaffManagementPage() {
           </div>
         </div>
       ) : (
+        <>
         <Table>
           <TableHeader>
             <TableRow>
@@ -413,6 +422,15 @@ export default function HubStaffManagementPage() {
             )}
           </TableBody>
         </Table>
+        <nav aria-label="Phân trang nhân sự" className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 px-3 py-2 text-xs">
+          <span className="mr-auto">{total} nhân viên</span>
+          <Button variant="outline" size="sm" disabled={page <= 1 || isLoadingList}
+            onClick={(): void => { void loadStaffList(page - 1); }}>Trang trước</Button>
+          <span aria-live="polite">Trang {page} / {pages}</span>
+          <Button variant="outline" size="sm" disabled={page >= pages || isLoadingList}
+            onClick={(): void => { void loadStaffList(page + 1); }}>Trang sau</Button>
+        </nav>
+        </>
       )}
 
       {/* Modal Thêm mới và Chỉnh sửa hồ sơ Nhân sự */}

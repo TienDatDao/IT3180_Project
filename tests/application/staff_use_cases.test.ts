@@ -112,6 +112,17 @@ describe('Application Layer: Staff Use Cases (UC04 - UC08)', () => {
   });
 
   describe('UC04: GetStaffListUseCase', () => {
+    it('TC-02.01.03 · trang cuối giữ nguyên phạm vi bưu cục', async (): Promise<void> => {
+      const useCase = new GetStaffListUseCase(userRepo, hubRepo);
+      const manager = { userId: 'mgr-01', username: 'manager_cg', role: USER_ROLE.HUB_MANAGER, hubId: 'hub-01' };
+      const first = await useCase.execute({ page: 1, limit: 1 }, manager);
+      const last = await useCase.execute({ page: 2, limit: 1 }, manager);
+      assert.ok(first.success && last.success);
+      assert.equal(last.data.total, 2);
+      assert.equal(last.data.hasNextPage, false);
+      assert.notEqual(first.data.items[0].id, last.data.items[0].id);
+      assert.equal(last.data.items[0].hubId, manager.hubId);
+    });
     it('returns paginated staff list with enriched hub names', async () => {
       const useCase = new GetStaffListUseCase(userRepo, hubRepo);
       const res = await useCase.execute(

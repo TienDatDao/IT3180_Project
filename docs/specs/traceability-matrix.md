@@ -38,6 +38,7 @@ Kiểm tra bổ sung UC10–UC11 bằng `tsc --noEmit` với strict mode để p
 | `F01` | `UC03` | `US-01.03` | `BR-01.03.01` | `AC-01.03.03` | `TC-01.03.04` | `tests/application/auth_use_cases.test.ts` | [`F01`](./F01-auth-and-profile.md) |
 | `F01` | `UC03` | `US-01.03` | `BR-01.03.01` | `AC-01.03.04` | `TC-01.03.05` | `tests/presentation/actions.test.ts` | [`F01`](./F01-auth-and-profile.md) |
 | `F02` | `UC04` | `US-02.01` | `BR-02.01.01` | `AC-02.01.01` | `TC-02.01.01` | `tests/application/staff_use_cases.test.ts`, `tests/e2e/delivery_hub_lifecycle.e2e.test.ts` | [`F02`](./F02-staff-and-zone.md) |
+| `F02` | `UC04` | `US-02.01` | `BR-02.01.03` | `AC-02.01.03` | `TC-02.01.03` | `tests/application/staff_use_cases.test.ts` | [F02](./F02-staff-and-zone.md) |
 | `F02` | `UC04` | `US-02.01` | `BR-02.01.02` | `AC-02.01.02` | `TC-02.01.02` | `tests/application/staff_use_cases.test.ts` | [`F02`](./F02-staff-and-zone.md) |
 | `F02` | `UC05` | `US-02.02` | `BR-02.02.03` | `AC-02.02.01` | `TC-02.02.01` | `tests/application/staff_use_cases.test.ts`, `tests/e2e/delivery_hub_lifecycle.e2e.test.ts` | [`F02`](./F02-staff-and-zone.md) |
 | `F02` | `UC05` | `US-02.02` | `BR-02.02.03` | `AC-02.02.02` | `TC-02.02.02` | `tests/application/staff_use_cases.test.ts` | [`F02`](./F02-staff-and-zone.md) |
