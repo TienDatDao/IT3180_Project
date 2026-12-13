@@ -13,13 +13,5 @@ if [ -f "./src/infrastructure/database/prisma/schema.prisma" ]; then
   }
 fi
 
-# Automatic Seeder execution on initial deployment
-if [ "$AUTO_SEED" = "true" ]; then
-  echo "==> [Entrypoint] AUTO_SEED=true detected. Populating seed accounts & operational data..."
-  tsx ./src/infrastructure/database/prisma/seed.ts || {
-    echo "==> [Entrypoint] Warning: Database seeding finished with warnings."
-  }
-fi
-
 echo "==> [Entrypoint] Initializing Next.js Standalone Server on port ${PORT:-3000}..."
 exec "$@"

@@ -12,7 +12,9 @@ Tài liệu này cung cấp danh sách truy xuất tức thời giữa **Chức 
 
 ---
 
-## 2. Bảng Truy vết Tổng hợp (Toàn bộ 6 Phân hệ / 23 Use Cases)
+## 2. Bảng Truy vết Tổng hợp (7 phân hệ / 28 Use Cases)
+
+Kiểm tra vận hành chung cho F01–F07 nằm trong [bảo toàn dữ liệu khi khởi động](../fixes/01-safe-deployment.md) và `tests/infrastructure/deployment.test.ts`.
 
 ### A. Phạm vi Sprint 1 (`F01`, `F02`, `F03`)
 

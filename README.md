@@ -46,9 +46,10 @@ npm install
 
 # 2. Cấu hình file .env (DATABASE_URL, JWT_SECRET >= 32 ký tự, JWT_EXPIRES_IN)
 
-# 3. Sinh Prisma Client, đẩy Schema và nạp dữ liệu mẫu
+# 3. Sinh Prisma Client và đẩy schema vào PostgreSQL local
 npm run db:generate
 npm run db:push
+# Chỉ nạp mẫu trên CSDL phát triển trống. Lần chạy sau giữ nguyên dữ liệu.
 npm run db:seed
 
 # 4. Chạy môi trường phát triển
