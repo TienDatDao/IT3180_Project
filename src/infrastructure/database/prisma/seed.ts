@@ -17,6 +17,7 @@
 
 import { PrismaClient, UserRole, UserStatus, HubStatus, PaymentBy, PaymentStatus, OrderStatus } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { DEMO_CODES } from '../../../domain/constants/demo-tracking.constant';
 
 const prisma = new PrismaClient();
 
@@ -200,7 +201,7 @@ async function main() {
   // 5.1 Đơn 1: Trạng thái CREATED (Vừa tạo, chưa nhập kho)
   const order1 = await prisma.order.create({
     data: {
-      trackingCode: 'TRK-20261029-0001',
+      trackingCode: DEMO_CODES.CREATED,
       senderName: 'Cửa hàng Quần áo Zara HN',
       senderPhone: '0988111222',
       senderAddress: 'Số 10 Tràng Tiền, Hoàn Kiếm, Hà Nội',
@@ -226,7 +227,7 @@ async function main() {
   // 5.2 Đơn 2: Trạng thái AT_HUB (Đã quét mã nhập trạm Cầu Giấy, đang chờ gán shipper)
   const order2 = await prisma.order.create({
     data: {
-      trackingCode: 'TRK-20261029-0002',
+      trackingCode: DEMO_CODES.AT_HUB,
       currentHubId: hubHanoi.id,
       senderName: 'Công ty Cổ phần Sách Fahasa',
       senderPhone: '0977222333',
@@ -253,7 +254,7 @@ async function main() {
   // 5.3 Đơn 3: Trạng thái OUT_FOR_DELIVERY (Đang giao bởi Shipper 1)
   const order3 = await prisma.order.create({
     data: {
-      trackingCode: 'TRK-20261029-0003',
+      trackingCode: DEMO_CODES.IN_TRANSIT,
       currentHubId: hubHanoi.id,
       assignedShipperId: shipper1.id,
       senderName: 'Shop Mỹ phẩm Hàn Quốc Glow',
@@ -281,7 +282,7 @@ async function main() {
   // 5.4 Đơn 4: Trạng thái DELIVERED (Đã giao thành công, thu đủ COD và có ảnh POD)
   const order4 = await prisma.order.create({
     data: {
-      trackingCode: 'TRK-20261029-0004',
+      trackingCode: DEMO_CODES.DELIVERED,
       currentHubId: hubHanoi.id,
       assignedShipperId: shipper1.id,
       senderName: 'Phụ kiện Điện tử Anker',
@@ -309,7 +310,7 @@ async function main() {
   // 5.5 Đơn 5: Trạng thái FAILED_ATTEMPT (Giao thất bại lần 1, khách không nghe máy)
   const order5 = await prisma.order.create({
     data: {
-      trackingCode: 'TRK-20261029-0005',
+      trackingCode: DEMO_CODES.FAILED,
       currentHubId: hubHanoi.id,
       assignedShipperId: shipper2.id,
       senderName: 'Giày Thể Thao SneakerHub',
