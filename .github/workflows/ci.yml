@@ -11,6 +11,7 @@ on:
     branches:
       - main
     types: [opened, synchronize, reopened]
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -80,9 +81,20 @@ jobs:
           npm run db:seed
 
       # Bước 7: Chạy toàn bộ các bộ Unit & Integration Test (Domain, Application, Infrastructure)
-      # Bỏ qua E2E test trong quá trình PR để đảm bảo CI chạy siêu tốc và ổn định
       - name: "7. Execute Unit & Integration Test Suites (Domain, Application, Infrastructure)"
         run: npm run test:unit
+
+      - name: Run order lifecycle against isolated PostgreSQL
+        run: npm run test:e2e
+
+      - name: Check TypeScript
+        run: npx tsc --noEmit
+
+      - name: Build production bundle
+        env:
+          NODE_ENV: production
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: npm run build
 
       # Bước 8: Thông báo trạng thái kiểm tra thành công
       - name: "8. Quality Gate Summary"
@@ -91,7 +103,7 @@ jobs:
           echo "=========================================================="
           echo "  ✔ PULL REQUEST QUALITY GATE PASSED 100%!                "
           echo "  - Clean Architecture Guardrails: PASS                   "
-          echo "  - Prisma Schema & 12 Indexes: PASS                      "
+          echo "  - Prisma schema, E2E, types and production build: PASS  "
           echo "  - PostgreSQL Service Container: READY & SEEDED          "
           echo "  - Domain & Infrastructure Unit/Integration Tests: PASS  "
           echo "  - Ready to merge into 'main' branch!                    "
