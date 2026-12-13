@@ -28,6 +28,7 @@ import { HUB_STATUS } from '../../src/domain/constants/hub-status.constant';
 import { ORDER_STATUS } from '../../src/domain/constants/order-status.constant';
 import { PAYMENT_BY } from '../../src/domain/constants/payment.constant';
 import { DELIVERY_FAILURE_REASON } from '../../src/domain/constants/failure-reasons.constant';
+import { DELIVERY_CONSTRAINTS } from '../../src/domain/constants/delivery-constraints.constant';
 
 describe('Application Layer: Shipment & Dispatching Use Cases (UC15 - UC20)', () => {
   let orderRepo: InMemoryOrderRepository;
@@ -384,6 +385,38 @@ describe('Application Layer: Shipment & Dispatching Use Cases (UC15 - UC20)', ()
   });
 
   describe('UC19: MarkFailedAttemptUseCase', () => {
+    it('TC-04.04.03 | records a single return when the recipient refuses on the last attempt', async (): Promise<void> => {
+      const hubId = mockStaffContext.hubId!;
+      const shipperId = mockShipperContext.userId;
+      const created = await new CreateOrderUseCase(orderRepo, hubRepo).execute({
+        currentHubId: hubId, senderName: 'Shop A', senderPhone: '0912345678', senderAddress: 'Hà Nội',
+        receiverName: 'Khách B', receiverPhone: '0987654321', receiverAddress: '10 Cầu Giấy',
+        receiverProvince: 'Hà Nội', receiverDistrict: 'Cầu Giấy', weightGram: 500,
+        lengthCm: 10, widthCm: 10, heightCm: 10, codAmount: 0, paymentBy: PAYMENT_BY.SENDER,
+      }, mockStaffContext);
+      assert.ok(created.success);
+      const { id: orderId, trackingCode } = created.data;
+      const assign = new AssignOrdersToShipperUseCase(orderRepo, userRepo);
+      const failed = new MarkFailedAttemptUseCase(orderRepo);
+      const checkIn = new CheckInHubUseCase(orderRepo, hubRepo);
+      const limit = DELIVERY_CONSTRAINTS.MAX_DELIVERY_ATTEMPTS;
+      for (let attempt: number = 1; attempt <= limit; attempt++) {
+        assert.ok((await assign.execute({ orderIds: [orderId], shipperId, hubId }, mockStaffContext)).success);
+        const last = attempt === limit;
+        const failureReason = last ? DELIVERY_FAILURE_REASON.CUSTOMER_REJECTED : DELIVERY_FAILURE_REASON.CUSTOMER_RESCHEDULED;
+        const before = orderRepo.statusLogs.length;
+        const res = await failed.execute({ orderId, failureReason }, mockShipperContext);
+        assert.ok(res.success);
+        assert.equal(res.data.deliveryAttempts, attempt);
+        assert.equal(res.data.isReturnPending, last);
+        assert.equal(orderRepo.statusLogs.length, before + 1);
+        const event = orderRepo.statusLogs[before];
+        assert.equal(event.getPreviousStatus(), ORDER_STATUS.OUT_FOR_DELIVERY);
+        assert.equal(event.getNewStatus(), last ? ORDER_STATUS.RETURN_PENDING : ORDER_STATUS.FAILED_ATTEMPT);
+        if (!last) assert.ok((await checkIn.execute({ trackingCode, hubId }, mockStaffContext)).success);
+      }
+    });
+
     it('marks failed attempt and increments deliveryAttempts counter', async () => {
       const createOrder = new CreateOrderUseCase(orderRepo, hubRepo);
       const created = await createOrder.execute(

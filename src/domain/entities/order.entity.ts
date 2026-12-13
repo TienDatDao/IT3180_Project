@@ -7,6 +7,7 @@
 import { ORDER_STATUS, type OrderStatus, VALID_ORDER_STATUS_TRANSITIONS } from '../constants/order-status.constant';
 import { PAYMENT_BY, PAYMENT_STATUS, type PaymentBy, type PaymentStatus } from '../constants/payment.constant';
 import { DELIVERY_CONSTRAINTS } from '../constants/delivery-constraints.constant';
+import { DELIVERY_FAILURE_REASON } from '../constants/failure-reasons.constant';
 import { TrackingCode } from '../value-objects/tracking-code.vo';
 import { PhoneNumber } from '../value-objects/phone-number.vo';
 import { Address } from '../value-objects/address.vo';
@@ -227,21 +228,21 @@ export class Order {
   }
 
   /**
-   * Ghi nhận giao hàng thất bại lần 1, 2 hoặc tự động chuyển hoàn lần 3 (UC19).
+   * Ghi nhận một lần thất bại, kể cả khi hai điều kiện chuyển hoàn cùng đúng (UC19).
    * @param failureReason Lý do giao hàng thất bại
+   * @returns Không trả giá trị.
+   * @throws InvalidStatusTransitionException khi đơn không đang đi giao.
    */
   public recordFailedAttempt(failureReason: string): void {
-    this.deliveryAttempts += 1;
-
-    // Nếu đã giao thất bại đạt mức tối đa (thường là 3 lần), tự động chuyển sang chờ hoàn
-    if (this.deliveryAttempts >= this.maxAttempts) {
-      this.currentStatus = ORDER_STATUS.RETURN_PENDING;
-    } else {
-      if (!this.canTransitionTo(ORDER_STATUS.FAILED_ATTEMPT)) {
-        throw new InvalidStatusTransitionException(this.currentStatus, ORDER_STATUS.FAILED_ATTEMPT);
-      }
-      this.currentStatus = ORDER_STATUS.FAILED_ATTEMPT;
+    const attempts: number = this.deliveryAttempts + 1;
+    const next: OrderStatus = attempts >= this.maxAttempts || failureReason === DELIVERY_FAILURE_REASON.CUSTOMER_REJECTED
+      ? ORDER_STATUS.RETURN_PENDING
+      : ORDER_STATUS.FAILED_ATTEMPT;
+    if (this.currentStatus !== ORDER_STATUS.OUT_FOR_DELIVERY || !this.canTransitionTo(next)) {
+      throw new InvalidStatusTransitionException(this.currentStatus, next);
     }
+    this.deliveryAttempts = attempts;
+    this.currentStatus = next;
     this.touch();
   }
 

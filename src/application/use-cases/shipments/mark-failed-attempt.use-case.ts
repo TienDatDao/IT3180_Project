@@ -13,7 +13,6 @@ import { OrderStatusLog } from '../../../domain/entities/order-status-log.entity
 import { Coordinates } from '../../../domain/value-objects/coordinates.vo';
 import { type MarkFailedAttemptInputDTO } from '../../dtos/shipment.dto';
 import { ORDER_STATUS, type OrderStatus } from '../../../domain/constants/order-status.constant';
-import { DELIVERY_FAILURE_REASON } from '../../../domain/constants/failure-reasons.constant';
 import { USER_ROLE } from '../../../domain/constants/roles.constant';
 
 export interface MarkFailedAttemptOutputDTO {
@@ -35,6 +34,7 @@ export class MarkFailedAttemptUseCase
    * @param input DTO báo giao thất bại
    * @param securityContext Ngữ cảnh người dùng
    * @returns {Promise<Result<MarkFailedAttemptOutputDTO, string>>}
+   * @throws Lỗi nghiệp vụ được chuyển thành Result thất bại.
    */
   public async execute(
     input: MarkFailedAttemptInputDTO,
@@ -72,11 +72,6 @@ export class MarkFailedAttemptUseCase
 
       // 4. Cập nhật số lần giao thất bại
       order.recordFailedAttempt(input.failureReason);
-
-      // Nếu khách từ chối nhận hàng (CUSTOMER_REJECTED), chuyển thẳng sang RETURN_PENDING
-      if (input.failureReason === DELIVERY_FAILURE_REASON.CUSTOMER_REJECTED) {
-        order.markReturnPending();
-      }
 
       const newStatus = order.getCurrentStatus();
 
