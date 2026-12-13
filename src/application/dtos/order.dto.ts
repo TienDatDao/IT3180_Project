@@ -135,6 +135,9 @@ export type GetOrderListQueryDTO = z.infer<typeof GetOrderListQuerySchema>;
 export interface OrderListItemDTO {
   id: string;
   trackingCode: string;
+  /** Địa chỉ giao đầy đủ để người nhận nhiệm vụ có thể đi phát ngay. */
+  receiverAddress: string;
+  notes: string | null;
   currentHubName?: string | null;
   assignedShipperName?: string | null;
   senderName: string;

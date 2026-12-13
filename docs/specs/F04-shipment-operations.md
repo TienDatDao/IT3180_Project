@@ -68,16 +68,19 @@
 - **BR-04.03.01 (Data Ownership - Anti-BOLA):** Chỉ `SHIPPER` được gán cho đơn (`assignedShipperId === securityContext.userId`) hoặc `ADMIN` mới được xác nhận giao thành công.
 - **BR-04.03.02 (Khớp tiền COD & Trạng thái):** Đơn phải ở `OUT_FOR_DELIVERY`. Nếu đơn có COD, `codCollected` phải khớp chính xác `order.codAmount`.
 - **BR-04.03.03 (Chống SSRF ảnh POD):** URL ảnh POD phải thuộc danh sách domain cho phép (`ALLOWED_POD_DOMAINS`: `r2.deliveryhub.vn`, `storage.deliveryhub.vn`, `localhost`).
+- **BR-04.03.04** Đơn trong danh sách giao của shipper được phân công phải hiển thị địa chỉ chi tiết và ghi chú đi phát.
 
 #### Acceptance Criteria (`US-04.03`)
 - **AC-04.03.01:** *Given* Shipper được phân công và đơn đang `OUT_FOR_DELIVERY`, *When* xác nhận giao thành công với ảnh POD hợp lệ và đúng tiền COD, *Then* đơn đổi sang `DELIVERED` và lưu `OrderStatusLog` kèm POD + GPS.
 - **AC-04.03.02:** *Given* Shipper khác không được gán, hoặc nhập sai tiền COD, hoặc URL ảnh ngoài whitelist, *When* gửi yêu cầu, *Then* hệ thống từ chối.
+- **AC-04.03.04** Shipper xem được số nhà, đường, phường nếu có, quận và tỉnh cùng ghi chú. Shipper khác không thấy đơn.
 
 #### Test Cases (`US-04.03`)
 | TC ID | Liên kết AC / BR | Mô tả kịch bản kiểm thử | File Test |
 | :--- | :--- | :--- | :--- |
 | **TC-04.03.01** | `AC-04.03.01`, `BR-04.03.02` | Xác nhận giao thành công kèm ảnh POD và đúng số tiền COD | `tests/application/shipment_use_cases.test.ts`, `tests/e2e/delivery_hub_lifecycle.e2e.test.ts` |
 | **TC-04.03.02** | `AC-04.03.02`, `BR-04.03.01`, `BR-04.03.03` | Chặn Shipper khác xác nhận giao (Anti-BOLA), chặn sai số tiền COD và chặn URL ảnh SSRF | `tests/application/shipment_use_cases.test.ts`, `tests/application/dtos_validation.test.ts` |
+| **TC-04.03.04** | `AC-04.03.04`, `BR-04.03.04` | Lấy danh sách đơn đã gán và so sánh kết quả giữa hai shipper. | `tests/application/order_use_cases.test.ts` |
 
 ---
 

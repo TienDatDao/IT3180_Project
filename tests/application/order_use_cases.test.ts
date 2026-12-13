@@ -137,6 +137,27 @@ describe('Application Layer: Order & Tracking Use Cases (UC09 - UC14, UC23)', ()
   });
 
   describe('UC10: GetOrderListUseCase', () => {
+    it('TC-04.03.04 | only the assigned shipper sees the full address and note in the delivery list', async (): Promise<void> => {
+      const created = await new CreateOrderUseCase(orderRepo, hubRepo).execute({
+        senderName: 'Shop A', senderPhone: '0912345678', senderAddress: '1 Phố Huế',
+        receiverName: 'Khách B', receiverPhone: '0987654321', receiverAddress: '10 Ngõ 5',
+        receiverWard: 'Dịch Vọng', receiverDistrict: 'Cầu Giấy', receiverProvince: 'Hà Nội',
+        weightGram: 500, lengthCm: 10, widthCm: 10, heightCm: 10, codAmount: 0,
+        paymentBy: PAYMENT_BY.SENDER, notes: 'Gọi khi đến cổng',
+      }, mockStaffContext);
+      assert.ok(created.success);
+      await orderRepo.assignOrdersBatch([created.data.id], mockShipperContext.userId, mockStaffContext.userId);
+      const useCase = new GetOrderListUseCase(orderRepo, hubRepo, userRepo);
+      const query = { page: 1, limit: 10, status: ORDER_STATUS.OUT_FOR_DELIVERY };
+      const result = await useCase.execute(query, mockShipperContext);
+      assert.ok(result.success);
+      assert.equal(result.data.items[0].receiverAddress, '10 Ngõ 5, Dịch Vọng, Cầu Giấy, Hà Nội');
+      assert.equal(result.data.items[0].notes, 'Gọi khi đến cổng');
+      const other = await useCase.execute(query, { ...mockShipperContext, userId: 'other' });
+      assert.ok(other.success);
+      assert.equal(other.data.items.length, 0);
+    });
+
     it('searches and filters orders with pagination', async () => {
       const createOrder = new CreateOrderUseCase(orderRepo, hubRepo);
       await createOrder.execute(
