@@ -6,6 +6,8 @@
 
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import sharp from 'sharp';
+import { GET as getProof } from '../../src/app/api/orders/[orderId]/proof/route';
 import {
   appContainer,
 } from '../../src/infrastructure/di';
@@ -530,15 +532,26 @@ describe('Presentation Layer: Server Actions Test Suite (UC01 - UC23)', () => {
       __setMockCookie(AUTH_COOKIE_NAME, shipToken);
 
       // 4. Giao thành công kèm ảnh POD và thu tiền COD (UC17, UC18)
-      const deliverRes = await markDeliveredAction({
-        orderId,
-        codCollected: 150000,
-        proofImageUrl: 'https://r2.deliveryhub.vn/pod/signature.jpg',
-      });
+      const form: FormData = new FormData();
+      form.set('orderId', orderId);
+      form.set('codCollected', '150000');
+      assert.equal((await markDeliveredAction(form)).success, false);
+      form.set('proofFile', new Blob(['invalid'], { type: 'image/jpeg' }));
+      assert.equal((await markDeliveredAction(form)).success, false);
+      const png = await sharp({ create: { width: 8, height: 8, channels: 3, background: 'white' } }).png().toBuffer();
+      form.set('proofFile', new Blob([new Uint8Array(png)], { type: 'image/png' }));
+      const deliverRes = await markDeliveredAction(form);
       assert.equal(deliverRes.success, true);
       if (deliverRes.success) {
         assert.equal(deliverRes.data.codCollected, 150000);
       }
+      const request = new Request('https://example.test/');
+      const context = { params: Promise.resolve({ orderId }) };
+      const response = await getProof(request, context);
+      assert.equal(response.status, 200);
+      assert.equal((await sharp(await response.arrayBuffer()).metadata()).format, 'jpeg');
+      __resetMockCookies();
+      assert.equal((await getProof(request, context)).status, 404);
     });
 
     it('handles failed delivery attempt and returns lifecycle (UC19, UC20)', async () => {

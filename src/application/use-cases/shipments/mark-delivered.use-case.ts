@@ -33,11 +33,14 @@ export class MarkDeliveredUseCase
    *
    * @param input DTO xác nhận giao hàng
    * @param securityContext Ngữ cảnh người dùng
+   * @param jpeg Ảnh bằng chứng đã kiểm tra.
+   * @throws Lỗi ghi ảnh và đơn được chuyển thành kết quả thất bại.
    * @returns {Promise<Result<MarkDeliveredOutputDTO, string>>}
    */
   public async execute(
     input: MarkDeliveredInputDTO,
-    securityContext?: SecurityContext
+    securityContext?: SecurityContext,
+    jpeg?: Uint8Array
   ): Promise<Result<MarkDeliveredOutputDTO, string>> {
     try {
       // 1. Kiểm tra Fail-Closed
@@ -98,12 +101,12 @@ export class MarkDeliveredUseCase
         actorId: shipperId,
         previousStatus,
         newStatus: ORDER_STATUS.DELIVERED,
-        proofImageUrl: input.proofImageUrl ?? null,
+        proofImageUrl: jpeg ? `/api/orders/${order.getId()}/proof` : input.proofImageUrl ?? null,
         location: locationVo,
         note: input.note ?? 'Giao hàng thành công đến tay người nhận',
       });
 
-      const saved = await this.orderRepository.saveWithAuditLog(order, log);
+      const saved = await this.orderRepository.saveWithAuditLog(order, log, jpeg);
 
       const output: MarkDeliveredOutputDTO = {
         orderId: String(saved.getId()),

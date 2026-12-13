@@ -147,15 +147,27 @@ export class PrismaOrderRepository implements IOrderRepository {
   }
 
   /**
+   * @param orderId Đơn hàng đã được cấp quyền đọc.
+   * @returns Ảnh JPEG của đơn, nếu có.
+   * @throws Khi không thể đọc kho ảnh.
+   */
+  public async getProof(orderId: string): Promise<Uint8Array | null> {
+    const proof = await this.prisma.deliveryProof.findUnique({ where: { orderId: BigInt(orderId) } });
+    return proof?.jpeg ?? null;
+  }
+
+  /**
    * Lưu cập nhật đơn hàng kèm ghi nhận bản ghi kiểm vết bất biến trong 1 transaction (ACID).
    * Bắt buộc tuân thủ theo nguyên tắc bất biến của hệ thống.
    *
    * @param {Order} order Thực thể đơn hàng cần cập nhật
    * @param {OrderStatusLog} log Bản ghi lịch sử trạng thái
+   * @param jpeg Ảnh giao hàng đã chuẩn hóa nếu có.
+   * @throws Khi không thể lưu, hoàn tác cả đơn, ảnh và lịch sử.
    * @returns {Promise<Order>}
    */
-  public async saveWithAuditLog(order: Order, log: OrderStatusLog): Promise<Order> {
-    return await this.prisma.$transaction(async (tx) => {
+  public async saveWithAuditLog(order: Order, log: OrderStatusLog, jpeg?: Uint8Array): Promise<Order> {
+    return await this.prisma.$transaction(async (tx: Prisma.TransactionClient): Promise<Order> => {
       let savedRaw: PrismaOrder;
       const orderId = order.getId();
 
@@ -171,6 +183,9 @@ export class PrismaOrderRepository implements IOrderRepository {
       }
 
       const logData = OrderStatusLogMapper.toPersistenceCreate(log, savedRaw.id);
+      if (jpeg) {
+        await tx.deliveryProof.create({ data: { orderId: savedRaw.id, jpeg: Buffer.from(jpeg) } });
+      }
 
       await tx.orderStatusLog.create({
         data: logData,

@@ -191,6 +191,7 @@ model Order {
   currentHub           Hub?                   @relation("OrdersAtHub", fields: [currentHubId], references: [id], onDelete: SetNull)
   assignedShipper      User?                  @relation("AssignedShipperOrders", fields: [assignedShipperId], references: [id], onDelete: SetNull)
   statusLogs           OrderStatusLog[]
+  proof                DeliveryProof?
   codSettlementDetails CODSettlementDetail[]
 
   // ===========================================================================
@@ -244,6 +245,15 @@ model OrderStatusLog {
   // Lấy dòng thời gian Timeline của đơn hàng sắp xếp từ mới nhất đến cũ nhất
   @@index([orderId, createdAt(sort: Desc)])
   @@map("order_status_logs")
+}
+
+// Ảnh lưu riêng để danh sách và timeline không tải dữ liệu nhị phân.
+model DeliveryProof {
+  orderId BigInt @id @map("order_id")
+  order   Order  @relation(fields: [orderId], references: [id])
+  jpeg    Bytes
+
+  @@map("delivery_proofs")
 }
 
 /// 7. Bảng Phiên nộp và Đối soát Tiền thu hộ COD

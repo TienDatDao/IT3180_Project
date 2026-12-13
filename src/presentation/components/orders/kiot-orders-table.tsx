@@ -326,6 +326,11 @@ export const KiotOrdersTable: React.FC<KiotOrdersTableProps> = ({ orders: initia
                                       <div className="flex-1">
                                         <span className="font-semibold text-slate-900 mr-1.5">[{log.newStatus}]</span>
                                         <span className="text-slate-700">{log.note || 'Cập nhật trạng thái'}</span>
+                                        {log.proofImageUrl === `/api/orders/${order.id}/proof` && (
+                                          <a href={log.proofImageUrl} target="_blank" rel="noopener noreferrer" className="ml-2 text-blue-700 underline">
+                                            Xem ảnh giao hàng
+                                          </a>
+                                        )}
                                         {log.failureReason && (
                                           <span className="text-rose-600 ml-1">({log.failureReason})</span>
                                         )}

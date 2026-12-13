@@ -23,7 +23,7 @@ import {
 } from '../../../presentation/actions/shipment.actions';
 import { getOrderListAction } from '../../../presentation/actions/order.actions';
 import { ORDER_STATUS } from '../../../domain/constants/order-status.constant';
-import type { MarkDeliveredInputDTO, MarkFailedAttemptInputDTO } from '../../../application/dtos/shipment.dto';
+import type { MarkFailedAttemptInputDTO } from '../../../application/dtos/shipment.dto';
 
 interface DeliveryOrderItem {
   id: string;
@@ -139,8 +139,9 @@ export default function ShipperDeliveriesPage() {
     setIsFailModalOpen(true);
   };
 
-  const handleDeliveredSubmit = async (formData: MarkDeliveredInputDTO) => {
-    await executeDelivered(formData);
+  const handleDeliveredSubmit = async (formData: FormData): Promise<string | null> => {
+    const result = await executeDelivered(formData);
+    return result.success === false ? result.error : null;
   };
 
   const handleFailedSubmit = async (formData: MarkFailedAttemptInputDTO) => {
