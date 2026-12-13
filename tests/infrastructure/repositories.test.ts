@@ -353,7 +353,31 @@ describe('Infrastructure Layer: Prisma Repositories Integration Test Suite', () 
         ],
       });
 
-      await codRepo.save(settlement);
+      // TC-05.02.04 — Hai giao dịch độc lập cùng nộp một đơn.
+      const concurrent = new CODSettlement({
+        settlementCode: `${code}-SECOND`,
+        hubId: hubHanoiId,
+        shipperId: shipper01Id,
+        totalCodAmount: settlement.getTotalCodAmount(),
+        totalOrdersCount: settlement.getTotalOrdersCount(),
+        details: [...settlement.getDetails()],
+      });
+      const concurrentResults = await Promise.allSettled([codRepo.save(settlement), codRepo.save(concurrent)]);
+      const [first, second] = concurrentResults;
+      const accepted = first.status === 'fulfilled' ? first : second;
+      const refused = first.status === 'rejected' ? first : second;
+      assert.equal(accepted.status, 'fulfilled');
+      assert.equal(refused.status, 'rejected');
+      assert.match(String(refused.reason), /đã nằm trong một phiên nộp COD/);
+      const retry = first.status === 'rejected' ? settlement : concurrent;
+      assert.equal(await codRepo.findByCode(retry.getSettlementCode()), null);
+
+      accepted.value.reject(managerId, 'Kiểm thử nộp lại sau khi từ chối');
+      await codRepo.save(accepted.value);
+      assert.deepEqual(await codRepo.hasOrdersInActiveSettlement([testOrderId]), []);
+      const resubmitted = await codRepo.save(retry);
+      resubmitted.confirm(managerId);
+      await codRepo.save(resubmitted);
 
       // Kiểm tra hasOrdersInActiveSettlement
       const lockedIds = await codRepo.hasOrdersInActiveSettlement([testOrderId, 999999]);

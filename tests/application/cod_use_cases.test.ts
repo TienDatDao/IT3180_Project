@@ -27,6 +27,7 @@ import { HUB_STATUS } from '../../src/domain/constants/hub-status.constant';
 import { PAYMENT_BY } from '../../src/domain/constants/payment.constant';
 import { COD_SETTLEMENT_STATUS } from '../../src/domain/constants/cod-status.constant';
 import type { SecurityContext } from '../../src/application/interfaces/security-context.interface';
+import { CreateCODSettlementInputSchema } from '../../src/application/dtos/cod.dto';
 
 describe('Application Layer: COD & KPI Use Cases (UC21, UC22)', () => {
   let codRepo: InMemoryCODSettlementRepository;
@@ -219,6 +220,14 @@ describe('Application Layer: COD & KPI Use Cases (UC21, UC22)', () => {
 
       // 4. Shipper nộp tiền COD cuối ca
       const createSettlement = new CreateCODSettlementUseCase(codRepo, orderRepo, hubRepo, userRepo);
+      // TC-05.02.03 — Một đơn 300.000 đồng không được cộng hai lần.
+      const duplicate = { hubId: 'hub-01', orderIds: [ord1.data.id, ord1.data.id] };
+      assert.equal(CreateCODSettlementInputSchema.safeParse(duplicate).success, false);
+      const refused = await createSettlement.execute(duplicate, mockShipperContext);
+      assert.equal(refused.success, false);
+      if (!refused.success) assert.match(refused.error, /một lần/);
+      assert.equal(codRepo.settlements.size, 0);
+
       const settlementRes = await createSettlement.execute(
         {
           hubId: 'hub-01',
