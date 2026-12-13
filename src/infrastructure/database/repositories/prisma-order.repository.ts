@@ -17,6 +17,7 @@ import {
 } from '../../../domain';
 import { prisma as defaultPrisma } from '../prisma/client';
 import { OrderMapper, OrderStatusLogMapper, toBigInt } from '../mappers';
+import { summarizeOrderGroups, type OrderStatusGroup, type OrderSummary } from '../../../domain/value-objects/order-summary.vo';
 
 /**
  * Repository quản lý dữ liệu Đơn hàng trong PostgreSQL.
@@ -369,41 +370,33 @@ export class PrismaOrderRepository implements IOrderRepository {
    * Thống kê số lượng đơn hàng theo từng trạng thái (UC21).
    * @param {string | number} hubId Tùy chọn lọc theo trạm
    * @returns {Promise<Record<OrderStatus, number>>}
+   * @throws Error nếu không truy vấn được dữ liệu.
    */
   public async countByStatus(
     hubId?: string | number
   ): Promise<Record<OrderStatus, number>> {
-    const where: Prisma.OrderWhereInput = {};
+    return (await this.getOrderSummary(hubId)).statusBreakdown;
+  }
+
+  /**
+   * @param hubId ID trạm hoặc bỏ trống để tổng hợp toàn quốc.
+   * @returns Số đơn và COD của các nhóm trạng thái trong một truy vấn.
+   * @throws Error nếu không truy vấn được dữ liệu.
+   */
+  public async getOrderSummary(hubId?: string | number): Promise<OrderSummary> {
     const bigHubId = toBigInt(hubId);
-    if (bigHubId) {
-      where.currentHubId = bigHubId;
-    }
-
     const groups = await this.prisma.order.groupBy({
-      by: ['currentStatus'],
-      where,
-      _count: {
-        id: true,
-      },
+      by: ['currentStatus', 'paymentStatus'],
+      where: bigHubId === null ? {} : { currentHubId: bigHubId },
+      _count: { id: true },
+      _sum: { codAmount: true },
     });
-
-    // Khởi tạo bảng đếm mặc định cho toàn bộ các trạng thái = 0
-    const counts: Record<OrderStatus, number> = {
-      [ORDER_STATUS.CREATED]: 0,
-      [ORDER_STATUS.AT_HUB]: 0,
-      [ORDER_STATUS.OUT_FOR_DELIVERY]: 0,
-      [ORDER_STATUS.DELIVERED]: 0,
-      [ORDER_STATUS.FAILED_ATTEMPT]: 0,
-      [ORDER_STATUS.RETURN_PENDING]: 0,
-      [ORDER_STATUS.RETURNED]: 0,
-      [ORDER_STATUS.CANCELLED]: 0,
-    };
-
-    for (const group of groups) {
-      counts[group.currentStatus as OrderStatus] = group._count.id;
-    }
-
-    return counts;
+    return summarizeOrderGroups(groups.map((group: typeof groups[number]): OrderStatusGroup => ({
+      currentStatus: group.currentStatus,
+      paymentStatus: group.paymentStatus,
+      count: group._count.id,
+      codAmount: Number(group._sum.codAmount ?? 0),
+    })));
   }
 
   /**

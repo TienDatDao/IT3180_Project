@@ -130,7 +130,9 @@ export default async function HubDashboardPage() {
               <h3 className="text-xl sm:text-2xl font-extrabold text-accent mt-1">
                 {totalCodCollected.toLocaleString('vi-VN')} đ
               </h3>
-              <p className="text-[11px] text-slate-400 mt-1">Cần đối soát nộp thủ quỹ</p>
+              <p className="text-[11px] text-slate-500 mt-1">
+                Dự kiến thu thêm {(statsData?.totalCodExpected ?? 0).toLocaleString('vi-VN')} đ
+              </p>
             </div>
             <div className="h-12 w-12 rounded-xl bg-orange-100 text-accent flex items-center justify-center">
               <Wallet className="w-6 h-6" />
