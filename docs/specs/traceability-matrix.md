@@ -16,6 +16,8 @@ Tài liệu này cung cấp danh sách truy xuất tức thời giữa **Chức 
 
 ### A. Phạm vi Sprint 1 (`F01`, `F02`, `F03`)
 
+Kiểm tra bổ sung UC10–UC11 bằng `tsc --noEmit` với strict mode để phân biệt dữ liệu danh sách và dữ liệu chi tiết, xem [ghi chú 09](../fixes/09-strict-order-types.md).
+
 | Function | UC ID | US ID | BR Liên quan | AC ID | TC ID | File Test Code | Spec Chi tiết |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `F01` | `UC01` | `US-01.01` | `BR-01.01.01` | `AC-01.01.01` | `TC-01.01.01` | `tests/application/auth_use_cases.test.ts` | [`F01`](./F01-auth-and-profile.md) |
