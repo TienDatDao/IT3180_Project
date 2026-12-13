@@ -16,7 +16,5 @@ services:
         generateValue: true
       - key: JWT_EXPIRES_IN
         value: 1d
-      - key: AUTO_SEED
-        value: "true"
       - key: DATABASE_URL
         sync: false

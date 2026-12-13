@@ -15,31 +15,27 @@
  * =============================================================================
  */
 
-import { PrismaClient, UserRole, UserStatus, HubStatus, PaymentBy, PaymentStatus, OrderStatus } from '@prisma/client';
+import { Prisma, PrismaClient, UserRole, UserStatus, HubStatus, PaymentBy, PaymentStatus, OrderStatus } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
-const prisma = new PrismaClient();
+const db: PrismaClient = new PrismaClient();
 
 /**
- * Hàm thực thi nạp dữ liệu mẫu theo thứ tự phụ thuộc khóa ngoại.
+ * Nạp mẫu chỉ vào CSDL trống trong một giao dịch.
+ * @param prisma Kết nối trong giao dịch nạp mẫu.
+ * @returns Hoàn tất hoặc bỏ qua nếu đã có dữ liệu.
+ * @throws Nếu ghi dữ liệu thất bại, Prisma hoàn tác toàn bộ giao dịch.
  */
-async function main() {
+async function insertDemoData(prisma: Prisma.TransactionClient): Promise<void> {
   console.log('🚀 [SEED] Bắt đầu quá trình nạp dữ liệu mẫu vào PostgreSQL...\n');
 
-  // ---------------------------------------------------------------------------
-  // BƯỚC 1: DỌN DẸP DỮ LIỆU CŨ (CLEAN SLATE)
-  // Xóa theo thứ tự từ bảng con (chứa khóa ngoại) đến bảng cha để tránh vi phạm Foreign Key
-  // ---------------------------------------------------------------------------
-  console.log('🧹 [BƯỚC 1/6] Dọn dẹp dữ liệu cũ trong các bảng...');
-  await prisma.cODSettlementDetail.deleteMany({});
-  await prisma.cODSettlement.deleteMany({});
-  await prisma.orderStatusLog.deleteMany({});
-  await prisma.order.deleteMany({});
-  await prisma.shipperZone.deleteMany({});
-  await prisma.deliveryZone.deleteMany({});
-  await prisma.user.deleteMany({});
-  await prisma.hub.deleteMany({});
-  console.log('   ✔ Đã làm sạch toàn bộ dữ liệu cũ.\n');
+  const selectId = { select: { id: true } } as const;
+  // Các bảng còn lại đều có khóa ngoại bắt buộc đến ít nhất một trong ba bảng này.
+  if (await prisma.hub.findFirst(selectId) || await prisma.user.findFirst(selectId)
+    || await prisma.order.findFirst(selectId)) {
+    console.log('Đã có dữ liệu, bỏ qua nạp mẫu.');
+    return;
+  }
 
   // ---------------------------------------------------------------------------
   // BƯỚC 2: KHỞI TẠO CÁC TRẠM GIAO NHẬN (HUBS)
@@ -397,11 +393,18 @@ async function main() {
   console.log('   $ npm run db:studio\n');
 }
 
+async function main(): Promise<void> {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Chỉ nạp dữ liệu mẫu trong môi trường phát triển hoặc kiểm thử.');
+  }
+  await db.$transaction(insertDemoData, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+}
+
 main()
-  .catch((error) => {
+  .catch((error: unknown): void => {
     console.error('❌ [LỖI SEED]:', error);
-    process.exit(1);
+    process.exitCode = 1;
   })
-  .finally(async () => {
-    await prisma.$disconnect();
+  .finally(async (): Promise<void> => {
+    await db.$disconnect();
   });
