@@ -18,16 +18,17 @@ import {
   changePasswordAction,
 } from '../../actions/auth.actions';
 import { useAudioFeedback } from '../../hooks/use-audio-feedback';
-import { isSuccess, isFailure, type SecurityContext } from '../../../application/interfaces';
+import { isSuccess, isFailure } from '../../../application/interfaces';
+import type { UserProfileDTO } from '../../../application/dtos/auth.dto';
 import { USER_ROLE } from '../../../domain/constants/roles.constant';
 
 export interface ProfileFormProps {
-  readonly user: SecurityContext;
+  readonly user: Pick<UserProfileDTO, 'username' | 'role' | 'fullName' | 'phone'>;
 }
 
-export function ProfileForm({ user }: ProfileFormProps) {
-  const [fullName, setFullName] = useState(user.username);
-  const [phone, setPhone] = useState('0988000001');
+export function ProfileForm({ user }: ProfileFormProps): React.JSX.Element {
+  const [fullName, setFullName] = useState(user.fullName);
+  const [phone, setPhone] = useState(user.phone);
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -42,12 +43,14 @@ export function ProfileForm({ user }: ProfileFormProps) {
   const isShipper = user.role === USER_ROLE.SHIPPER;
   const backHref = isShipper ? '/shipper/deliveries' : '/orders';
 
-  const handleUpdateProfile = (e: React.FormEvent) => {
+  const handleUpdateProfile = (e: React.FormEvent): void => {
     e.preventDefault();
     setProfileMsg(null);
-    startTransition(async () => {
+    startTransition(async (): Promise<void> => {
       const res = await updateProfileAction({ fullName, phone });
       if (isSuccess(res)) {
+        setFullName(res.data.fullName);
+        setPhone(res.data.phone);
         playSuccess();
         setProfileMsg({ type: 'success', text: 'Cập nhật hồ sơ cá nhân thành công!' });
       } else if (isFailure(res)) {

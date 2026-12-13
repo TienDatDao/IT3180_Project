@@ -6,6 +6,8 @@
 
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { renderToStaticMarkup } from 'react-dom/server';
+import ProfilePage from '../../src/app/profile/page';
 import {
   appContainer,
 } from '../../src/infrastructure/di';
@@ -222,6 +224,20 @@ describe('Presentation Layer: Server Actions Test Suite (UC01 - UC23)', () => {
   // SUITE 2: AUTH ACTIONS (UC01 - UC03)
   // ===========================================================================
   describe('Auth Actions (UC01 - UC03)', () => {
+    it('[TC-01.03.05] renders stored profile fields and reloads saved values', async (): Promise<void> => {
+      const login = await loginAction({ usernameOrEmail: 'admin', password: rawPassword });
+      assert.equal(login.success, true);
+      const initial = renderToStaticMarkup(await ProfilePage());
+      assert.match(initial, /value="Hệ Thống Admin"/);
+      assert.match(initial, /value="0900000001"/);
+
+      const saved = await updateProfileAction({ fullName: 'Nguyễn Thúy', phone: '0900000088' });
+      assert.equal(saved.success, true);
+      const reloaded = renderToStaticMarkup(await ProfilePage());
+      assert.match(reloaded, /value="Nguyễn Thúy"/);
+      assert.match(reloaded, /value="0900000088"/);
+    });
+
     it('loginAction: validates Zod input and rejects invalid login', async () => {
       const invalid = await loginAction({ usernameOrEmail: 'a', password: '123' });
       assert.equal(invalid.success, false);
