@@ -1,4 +1,3 @@
-import sharp from 'sharp';
 import { DELIVERY_CONSTRAINTS } from '../../domain/constants/delivery-constraints.constant';
 
 const MAX_PIXELS: number = 50_000_000;
@@ -15,6 +14,7 @@ export async function normalizeProof(input: unknown): Promise<Uint8Array> {
     throw new Error('Chọn ảnh giao hàng tối đa 5 MiB.');
   }
   try {
+    const { default: sharp } = await import('sharp');
     const photo = sharp(Buffer.from(await input.arrayBuffer()), { limitInputPixels: MAX_PIXELS });
     const metadata = await photo.metadata();
     if (!metadata.format || !FORMATS.has(metadata.format)) throw new Error();
