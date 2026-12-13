@@ -497,6 +497,13 @@ describe('Application Layer: Order & Tracking Use Cases (UC09 - UC14, UC23)', ()
       if (res.success) {
         assert.equal(res.data.successCount, 2);
         assert.equal(res.data.trackingCodes.length, 2);
+        assert.deepEqual(res.data.initialStatuses, [ORDER_STATUS.AT_HUB, ORDER_STATUS.AT_HUB]);
+        assert.equal(orderRepo.statusLogs.length, 2);
+        for (const log of orderRepo.statusLogs) {
+          assert.equal(log.getActorId(), mockStaffContext.userId);
+          assert.equal(log.getHubId(), mockStaffContext.hubId);
+          assert.equal(log.getNewStatus(), ORDER_STATUS.AT_HUB);
+        }
       }
     });
   });
