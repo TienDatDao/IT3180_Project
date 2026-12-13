@@ -290,7 +290,11 @@ export class PrismaOrderRepository implements IOrderRepository {
    * Tối ưu hóa bằng chỉ mục @@index([assignedShipperId, currentStatus, paymentStatus]).
    *
    * @param {string | number} shipperId ID của Shipper
-   * @returns {Promise<Order[]>}
+   * @param hubId Trạm của người giao hàng.
+   * @param skip Số đơn hợp lệ bỏ qua.
+   * @param take Số đơn tối đa trả về.
+   * @returns Các đơn đủ điều kiện lập phiếu nộp COD.
+   * @throws Error khi không truy vấn được dữ liệu.
    */
   public async findUnsettledCodOrdersByShipper(
     shipperId: string | number, hubId: string, skip: number, take: number

@@ -73,12 +73,10 @@ export class GetHubStatisticsUseCase
 
       if (targetHubId) {
         const filterRanking: boolean = Boolean(query.startDate || query.endDate);
-        const [shippers, stats, allTime] = await Promise.all([
+        const [shippers, stats] = await Promise.all([
           this.userRepository.findActiveShippersByHub(targetHubId),
           this.orderRepository.getShipperPerformanceStats(targetHubId, query.startDate, query.endDate),
-          filterRanking ? this.orderRepository.getShipperPerformanceStats(targetHubId) : undefined,
         ]);
-        for (const item of allTime ?? stats) totalCodCollected += item.totalCodCollected;
 
         const statMap = new Map<string, typeof stats[number]>();
         for (const st of stats) {
