@@ -22,8 +22,10 @@ import {
 import { importOrdersAction } from '../../../../presentation/actions/order.actions';
 import { isSuccess, isFailure } from '../../../../application/interfaces';
 import type { ImportOrdersResultDTO } from '../../../../application/use-cases/orders/import-orders.use-case';
+import { readOrderFile, sampleCSV } from '../../../../presentation/components/orders/import-file';
 
-export default function ImportOrdersKiotPage() {
+export default function ImportOrdersKiotPage(): React.ReactElement {
+  const [reading, setReading] = useState<boolean>(false);
   const [jsonInput, setJsonInput] = useState<string>('');
   const [importResult, setImportResult] = useState<ImportOrdersResultDTO | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -48,9 +50,27 @@ export default function ImportOrdersKiotPage() {
   }
 ]`;
 
+  const handleFile = async (event: React.ChangeEvent<HTMLInputElement>): Promise<void> => {
+    const file: File | undefined = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+    setReading(true);
+    setImportResult(null);
+    setErrorMessage(null);
+    setJsonInput('');
+    try {
+      setJsonInput(JSON.stringify(await readOrderFile(file), null, 2));
+    } catch (cause: unknown) {
+      setErrorMessage(cause instanceof Error ? cause.message : 'Không đọc được tệp.');
+    } finally {
+      setReading(false);
+    }
+  };
+
   const handleImport = (e: React.FormEvent): void => {
     e.preventDefault();
     setErrorMessage(null);
+    setImportResult(null);
 
     startTransition(async () => {
       try {
@@ -105,7 +125,7 @@ export default function ImportOrdersKiotPage() {
             onClick={() => setJsonInput(sampleTemplate)}
             className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors shadow-2xs"
           >
-            Tải mẫu dữ liệu mẫu
+            Điền mẫu JSON
           </button>
         </div>
       </div>
@@ -125,10 +145,12 @@ export default function ImportOrdersKiotPage() {
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-emerald-600" />
               <div>
-                <h3 className="text-xs font-bold text-emerald-900">
+              <h3 className="text-xs font-bold text-emerald-900">
                   Nhập Dữ Liệu Hoàn Tất: {importResult.successCount} / {importResult.totalRequested} đơn thành công
                 </h3>
-                <p className="text-[11px] text-emerald-700">Các mã vận đơn đã được sinh tự động vào kho</p>
+              {importResult.errors.map((issue: { row: number; error: string }): React.ReactElement => (
+                <p key={issue.row} className="text-xs text-rose-700">Đơn {issue.row} · {issue.error}</p>
+              ))}
               </div>
             </div>
 
@@ -171,6 +193,14 @@ export default function ImportOrdersKiotPage() {
 
       {/* Khung Nhập Dữ Liệu Kiot Style */}
       <form onSubmit={handleImport} className="bg-white p-4 rounded border border-slate-200 shadow-xs space-y-3">
+        <div className="flex flex-wrap items-center gap-3 text-xs">
+          <label className="font-semibold text-slate-800">
+            {reading ? 'Đang đọc tệp…' : 'Chọn Excel hoặc CSV'}
+            <input className="ml-2 max-w-full" type="file" accept=".xlsx,.csv" onChange={handleFile} disabled={reading || isPending} />
+          </label>
+          <a download="mau-don-hang.csv" href={sampleCSV(sampleTemplate)} className="text-blue-700 underline">Tải mẫu CSV</a>
+          <p className="text-slate-600">Dùng hàng đầu làm tên cột, giữ số điện thoại ở dạng văn bản. Kiểm tra dữ liệu bên dưới trước khi nhập.</p>
+        </div>
         <div className="flex items-center justify-between border-b border-slate-100 pb-2">
           <label className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
             <FileText className="w-3.5 h-3.5 text-[#0066CC]" />
@@ -181,6 +211,7 @@ export default function ImportOrdersKiotPage() {
 
         <textarea
           rows={12}
+          disabled={reading || isPending}
           required
           value={jsonInput}
           onChange={(e) => setJsonInput(e.target.value)}
@@ -198,7 +229,7 @@ export default function ImportOrdersKiotPage() {
 
           <button
             type="submit"
-            disabled={isPending}
+            disabled={isPending || reading}
             className="flex items-center gap-1.5 rounded bg-[#16A34A] hover:bg-[#15803D] text-white px-5 py-2 text-xs font-bold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
           >
             {isPending ? (

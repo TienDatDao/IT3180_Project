@@ -113,7 +113,7 @@
 
 ## UC14: Import đơn hàng hàng loạt
 
-### US-03.05: Nhập danh sách đơn hàng từ Excel/JSON có kiểm soát giới hạn
+### US-03.05: Nhập danh sách đơn hàng từ Excel, CSV hoặc JSON có kiểm soát giới hạn
 > **Với tư cách là** `HUB_STAFF`, `HUB_MANAGER` hoặc `ADMIN`,  
 > **Tôi muốn** import hàng loạt đơn hàng từ file Excel/JSON,  
 > **Để** rút ngắn thời gian tiếp nhận nhiều đơn hàng cùng lúc từ đối tác/khách sỉ.
@@ -127,6 +127,11 @@
 - **AC-03.05.02:** *Given* mảng vượt quá `200` đơn, *When* gửi DTO, *Then* Zod từ chối ngay để chống tấn công DoS.
 
 #### Test Cases (`US-03.05`)
+
+**BR-03.05.04** Tệp CSV UTF-8 hoặc trang đầu Excel .xlsx dùng tiêu đề theo DTO, dung lượng tối đa 2 MiB. Số điện thoại cần ở dạng văn bản.
+
+**AC-03.05.04** Hiển thị dữ liệu xem trước, thông báo lỗi theo dòng và chỉ nhập sau khi người dùng xác nhận. **TC-03.05.04** kiểm tra tại `tests/presentation/import-file.test.ts`.
+
 | TC ID | Liên kết AC / BR | Mô tả kịch bản kiểm thử | File Test |
 | :--- | :--- | :--- | :--- |
 | **TC-03.05.01** | `AC-03.05.01`, `BR-03.05.02` | Import lô đơn hàng thành công và sinh đủ mã vận đơn | `tests/application/order_use_cases.test.ts` |
