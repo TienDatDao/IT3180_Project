@@ -87,16 +87,19 @@
 
 #### Business Rules (`US-04.04`)
 - **BR-04.04.01 (Ngưỡng 3 lần giao thất bại):** Mỗi lần báo thất bại tăng `deliveryAttempts += 1`. Khi `deliveryAttempts >= 3` (`MAX_DELIVERY_ATTEMPTS = 3`) hoặc lý do là `CUSTOMER_REJECTED`, trạng thái tự động chuyển sang `RETURN_PENDING`; ngược lại chuyển về `FAILED_ATTEMPT`.
+- **BR-04.04.03** Khi vừa đủ số lần thử tối đa vừa gặp khách từ chối, hệ thống chỉ tăng bộ đếm và chuyển trạng thái một lần.
 
 #### Acceptance Criteria (`US-04.04`)
 - **AC-04.04.01:** *Given* đơn `OUT_FOR_DELIVERY` mới thất bại lần 1 hoặc 2 (không phải khách từ chối vĩnh viễn), *When* báo thất bại, *Then* `deliveryAttempts` tăng lên 1 và trạng thái thành `FAILED_ATTEMPT`.
 - **AC-04.04.02:** *Given* lần thất bại thứ 3 hoặc `CUSTOMER_REJECTED`, *When* báo thất bại, *Then* trạng thái tự động chuyển `RETURN_PENDING`.
+- **AC-04.04.03** Khi người nhận từ chối ở lần giao cuối, đơn chuyển thẳng sang chờ hoàn và có đúng một nhật ký cho lần thất bại này.
 
 #### Test Cases (`US-04.04`)
 | TC ID | Liên kết AC / BR | Mô tả kịch bản kiểm thử | File Test |
 | :--- | :--- | :--- | :--- |
 | **TC-04.04.01** | `AC-04.04.01`, `BR-04.04.01` | Ghi nhận giao thất bại và tăng `deliveryAttempts` | `tests/application/shipment_use_cases.test.ts` |
 | **TC-04.04.02** | `AC-04.04.02`, `BR-04.04.01` | Tự động chuyển sang `RETURN_PENDING` khi đủ 3 lần hoặc khách từ chối nhận | `tests/application/shipment_use_cases.test.ts`, `tests/domain/domain_layer.test.ts`, `tests/e2e/delivery_hub_lifecycle.e2e.test.ts` |
+| **TC-04.04.03** | `AC-04.04.03`, `BR-04.04.03` | Thử giao lại đến ngưỡng, lần cuối khách từ chối. Kiểm tra số lần, trạng thái trước và sau cùng số bản ghi lịch sử. | `tests/application/shipment_use_cases.test.ts` |
 
 ---
 
