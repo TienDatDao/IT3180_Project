@@ -24,9 +24,12 @@ export interface ICODSettlementRepository {
   findByShipper(shipperId: string | number, status?: CODSettlementStatus): Promise<CODSettlement[]>;
 
   /**
-   * Lấy danh sách các phiên nộp tiền tại một Trạm.
+   * @param hubId Mã trạm, hoặc null khi quản trị viên xem toàn quốc.
+   * @param status Trạng thái cần lọc.
+   * @returns Các phiên thuộc phạm vi được chọn.
+   * @throws Khi truy vấn thất bại.
    */
-  findByHub(hubId: string | number, status?: CODSettlementStatus): Promise<CODSettlement[]>;
+  findByHub(hubId: string | number | null, status?: CODSettlementStatus): Promise<CODSettlement[]>;
 
   /**
    * Lưu hoặc cập nhật phiên đối soát COD.

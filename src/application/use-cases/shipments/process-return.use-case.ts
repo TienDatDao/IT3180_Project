@@ -57,6 +57,9 @@ export class ProcessReturnOrderUseCase
       if (!order) {
         return failure('Đơn hàng không tồn tại trên hệ thống');
       }
+      if (String(order.getCurrentHubId()) !== String(input.hubId)) {
+        return failure('Đơn chờ hoàn không thuộc bưu cục đang chọn.');
+      }
 
       const currentStatus = order.getCurrentStatus();
 

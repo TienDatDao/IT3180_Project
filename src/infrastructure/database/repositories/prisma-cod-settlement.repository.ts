@@ -91,20 +91,21 @@ export class PrismaCODSettlementRepository implements ICODSettlementRepository {
    * Lấy danh sách các phiên nộp tiền tại một Trạm.
    * Tối ưu hóa bằng chỉ mục @@index([hubId, status]).
    *
-   * @param {string | number} hubId ID của trạm
+   * @param hubId ID của trạm hoặc null khi quản trị viên xem toàn quốc.
    * @param {CODSettlementStatus} status Trạng thái lọc
    * @returns {Promise<CODSettlement[]>}
+   * @throws Khi truy vấn dữ liệu thất bại.
    */
   public async findByHub(
-    hubId: string | number,
+    hubId: string | number | null,
     status?: CODSettlementStatus
   ): Promise<CODSettlement[]> {
-    const bigHubId = toBigInt(hubId);
-    if (!bigHubId) return [];
-
-    const where: Prisma.CODSettlementWhereInput = {
-      hubId: bigHubId,
-    };
+    const where: Prisma.CODSettlementWhereInput = {};
+    if (hubId !== null) {
+      const bigHubId = toBigInt(hubId);
+      if (!bigHubId) return [];
+      where.hubId = bigHubId;
+    }
     if (status) where.status = status;
 
     const rawList = await this.prisma.cODSettlement.findMany({

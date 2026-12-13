@@ -56,7 +56,7 @@ export default async function DashboardLayout({
       />
 
       {/* Vùng nội dung chính Full Width */}
-      <main className="flex-1 w-full max-w-[1680px] mx-auto p-3 sm:p-4 lg:p-5">
+      <main key={effectiveHubId} className="flex-1 w-full max-w-[1680px] mx-auto p-3 sm:p-4 lg:p-5">
         {children}
       </main>
     </div>

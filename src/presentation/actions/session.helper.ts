@@ -265,31 +265,22 @@ export async function getEffectiveHubId(session: SecurityContext): Promise<strin
 }
 
 /**
- * Xác định hubId bắt buộc cho các thao tác kho / COD (UC15, UC16, UC20, UC22):
- * Ưu tiên explicitHubId -> effectiveHubId -> trạm ACTIVE đầu tiên trong hệ thống (cho Admin Toàn quốc).
+ * Kiểm tra trạm được chọn cho thao tác kho. Không tự chọn trạm khi xem toàn quốc.
  *
  * @param {SecurityContext} session Ngữ cảnh bảo mật
  * @param {string | null} [explicitHubId] ID trạm truyền tường minh
  * @returns {Promise<string | null>}
+ * @throws Khi kho dữ liệu không thể xác minh trạng thái bưu cục.
  */
 export async function resolveRequiredHubId(
   session: SecurityContext,
   explicitHubId?: string | null
 ): Promise<string | null> {
-  if (session.role !== USER_ROLE.ADMIN) {
-    return session.hubId ? String(session.hubId) : null;
-  }
-
-  const trimmedExplicit = explicitHubId?.trim();
-  if (trimmedExplicit) {
-    return trimmedExplicit;
-  }
-
-  const activeCookieHub = await getAdminActiveHubCookie();
-  if (activeCookieHub) {
-    return activeCookieHub;
-  }
-
-  const hubs = await appContainer.hubRepository.findAll();
-  return hubs.length > 0 && hubs[0].getId() ? String(hubs[0].getId()) : null;
+  const selected = await getEffectiveHubId(session);
+  const requested = explicitHubId?.trim();
+  if (selected && requested && selected !== requested) return null;
+  const hubId = selected ?? (session.role === USER_ROLE.ADMIN ? requested : null);
+  if (!hubId) return null;
+  const hub = await appContainer.hubRepository.findById(hubId);
+  return hub?.isActive() ? hubId : null;
 }
