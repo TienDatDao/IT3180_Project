@@ -23,6 +23,7 @@ import { appContainer } from '../../infrastructure/di';
 import {
   requireAuth,
   getCurrentUserSession,
+  getAuthTokenFromCookie,
   setAuthCookie,
   clearAuthCookie,
 } from './session.helper';
@@ -68,14 +69,21 @@ export async function loginAction(
 
 /**
  * Server Action: Đăng xuất hệ thống.
- * Xóa Cookie phiên và làm mới Next.js Cache.
+ * Thu hồi phiên đăng nhập hiện tại rồi xóa cả cookie xác thực và cookie chọn trạm.
  *
  * @returns {Promise<Result<{ message: string }, string>>}
  */
 export async function logoutAction(): Promise<Result<{ message: string }, string>> {
   try {
-    await clearAuthCookie();
-    safeRevalidatePath('/', 'layout');
+    const token = await getAuthTokenFromCookie();
+    try {
+      if (token) {
+        await appContainer.authTokenService.revokeToken(token);
+      }
+    } finally {
+      await clearAuthCookie();
+      safeRevalidatePath('/', 'layout');
+    }
     return success({ message: 'Đăng xuất thành công' });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Lỗi hệ thống khi đăng xuất';

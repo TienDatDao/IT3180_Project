@@ -24,6 +24,7 @@ Tài liệu này cung cấp danh sách truy xuất tức thời giữa **Chức 
 | `F01` | `UC01` | `US-01.01` | `BR-01.01.03` | `AC-01.01.03` | `TC-01.01.04` | `tests/application/auth_use_cases.test.ts` | [`F01`](./F01-auth-and-profile.md) |
 | `F01` | `UC01` | `US-01.01` | `BR-01.01.04` | `AC-01.01.04` | `TC-01.01.05` | `tests/application/auth_use_cases.test.ts`, `tests/infrastructure/security_and_config.test.ts` | [`F01`](./F01-auth-and-profile.md) |
 | `F01` | `UC01` | `US-01.01` | `BR-01.01.05` | `AC-01.01.05` | `TC-01.01.06` | `tests/presentation/actions.test.ts`, `tests/infrastructure/security_and_config.test.ts` | [`F01`](./F01-auth-and-profile.md) |
+| `F01` | `UC01` | `US-01.01` | `BR-01.01.05` | `AC-01.01.05` | `TC-01.01.07` | `tests/infrastructure/security_and_config.test.ts` | [`F01`](./F01-auth-and-profile.md) |
 | `F01` | `UC02` | `US-01.02` | `BR-01.02.02` | `AC-01.02.01` | `TC-01.02.01` | `tests/application/auth_use_cases.test.ts`, `tests/e2e/delivery_hub_lifecycle.e2e.test.ts` | [`F01`](./F01-auth-and-profile.md) |
 | `F01` | `UC02` | `US-01.02` | `BR-01.02.02` | `AC-01.02.02` | `TC-01.02.02` | `tests/application/auth_use_cases.test.ts`, `tests/application/dtos_validation.test.ts` | [`F01`](./F01-auth-and-profile.md) |
 | `F01` | `UC02` | `US-01.02` | `BR-01.02.01` | `AC-01.02.03` | `TC-01.02.03` | `tests/application/auth_use_cases.test.ts` | [`F01`](./F01-auth-and-profile.md) |

@@ -65,6 +65,13 @@ describe('Infrastructure Layer: Security & Configuration Integrity Suite', () =>
 
       const verifiedAfter = jwtService.verifyToken(token);
       assert.equal(verifiedAfter, null);
+      const otherService = new JwtAuthTokenService();
+      try {
+        assert.equal(otherService.verifyToken(token), null);
+        assert.ok(otherService.verifyToken(otherService.generateToken(payload)));
+      } finally {
+        otherService.destroy();
+      }
     });
   });
 

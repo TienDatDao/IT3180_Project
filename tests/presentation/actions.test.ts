@@ -277,10 +277,13 @@ describe('Presentation Layer: Server Actions Test Suite (UC01 - UC23)', () => {
       // 5. Đăng xuất
       const logoutRes = await logoutAction();
       assert.equal(logoutRes.success, true);
+      assert.equal(await appContainer.authTokenService.isTokenRevoked(loginRes.data.token), true);
+      assert.equal(appContainer.authTokenService.verifyToken(loginRes.data.token), null);
 
       // Thử lấy lại thông tin -> phải thất bại vì đã xóa cookie
       const afterLogout = await getCurrentUserAction();
       assert.equal(afterLogout.success, false);
+      assert.equal((await logoutAction()).success, true);
     });
   });
 

@@ -29,7 +29,7 @@
 - **AC-01.01.02:** *Given* nhập sai `password` dưới 5 lần, *When* bấm Đăng nhập, *Then* hệ thống từ chối với thông báo chung `"Tên đăng nhập hoặc mật khẩu không chính xác"` (không lộ user có tồn tại hay không).
 - **AC-01.01.03:** *Given* tài khoản đang ở trạng thái `LOCKED` hoặc `INACTIVE`, *When* nhập đúng mật khẩu, *Then* hệ thống từ chối đăng nhập và thông báo rõ lý do tài khoản bị khóa/ngừng hoạt động.
 - **AC-01.01.04:** *Given* nhập sai mật khẩu `5` lần liên tiếp cho cùng `identifier`, *When* thử đăng nhập lần thứ 5 hoặc tiếp theo trong thời gian khóa, *Then* hệ thống tạm khóa và trả về thời gian chờ `15` phút.
-- **AC-01.01.05:** *Given* người dùng đã đăng nhập, *When* thực hiện Đăng xuất (`logoutAction`), *Then* cookie `auth_token` bị xóa và các hành động yêu cầu xác thực sau đó bị từ chối.
+- **AC-01.01.05** Khi đăng xuất, hệ thống xóa cookie phiên và lựa chọn trạm, thu hồi `jti` của phiên đến khi JWT hết hạn trong tiến trình máy chủ. Phiên khác của cùng người dùng vẫn hoạt động.
 
 #### Test Cases (`US-01.01`)
 | TC ID | Liên kết AC / BR | Mô tả kịch bản kiểm thử | File Test |
@@ -40,6 +40,7 @@
 | **TC-01.01.04** | `AC-01.01.03`, `BR-01.01.03` | Từ chối đăng nhập với tài khoản ở trạng thái `LOCKED` | `tests/application/auth_use_cases.test.ts` |
 | **TC-01.01.05** | `AC-01.01.04`, `BR-01.01.04` | Tạm khóa đăng nhập sau 5 lần nhập sai liên tiếp (Brute-Force Defense) | `tests/application/auth_use_cases.test.ts`, `tests/infrastructure/security_and_config.test.ts` |
 | **TC-01.01.06** | `AC-01.01.05`, `BR-01.01.05` | Vòng đời Action: `loginAction` -> `getCurrentUserAction` -> `logoutAction` và thu hồi token `jti` | `tests/presentation/actions.test.ts`, `tests/infrastructure/security_and_config.test.ts` |
+| **TC-01.01.07** | `AC-01.01.05`, `BR-01.01.05` | Hai dịch vụ trong cùng tiến trình cùng từ chối phiên đã đăng xuất và chấp nhận phiên mới | `tests/infrastructure/security_and_config.test.ts` |
 
 ---
 
